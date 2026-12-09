@@ -1,7 +1,7 @@
 # 3X-UI + Telemt + Hardened Nginx + AdGuard Home (Anti-TSPU Stealth Edition)
 
 > 🛡️ **Automated deployment suite for next-generation personal proxy servers.**  
-> Advanced censorship & TSPU evasion, active probe defense, unified ingress via port 443, silent SSL issuance via Cloudflare DNS-01 API (port 80 permanently closed), integrated Telegram Web Proxy (Telemt) with 200 OK decoy camouflage, AdGuard Home with 0 ms local DNS RAM cache, and intelligent bot protection.
+> The project aims to minimize the system's public exposure. Proxies, subscriptions and DoH share port `443`. Administrative interfaces use dedicated ports that UFW blocks by default.
 
 ---
 
@@ -22,7 +22,7 @@ curl -sSL https://raw.githubusercontent.com/nexuspyx/3x-ui-adh-telemt-auto-nginx
 1. **Interactive Wizard**:
    - Prompts for your domain and Cloudflare API credentials.
    - Allows customization of secret URL paths (`Locations`) and internal ports, or generates strong random values:
-     - 3X-UI Panel path (`PANEL_PATH`)
+     - 3X-UI panel path (`PANEL_PATH`) and dedicated HTTPS port (`PANEL_PORT`)
      - Base64 Subscription path (`SUB_PATH`)
      - JSON Subscription path for Happ / Sing-box / v2rayNG (`SUB_JSON_PATH`)
      - **Telemt Telegram Web Proxy (`TG_PATH`, e.g. `/tg` or `/custom-path`)**
@@ -64,7 +64,7 @@ curl -sSL https://raw.githubusercontent.com/nexuspyx/3x-ui-adh-telemt-auto-nginx
 
 ## 🗺️ Network Architecture & Ports
 
-All web services are multiplexed over a **single ingress port 443**:
+Public services share **port 443** to minimize the system's public exposure. The 3X-UI panel serves HTTPS directly on the port selected during installation, for example `https://example.com:65000/your-path/`. UFW blocks this TCP port by default. Allow it manually in UFW or connect through a VPN that can reach it. In automatic mode, the installer selects the port.
 
 ```
                               Incoming Traffic (Internet)
@@ -85,16 +85,12 @@ All web services are multiplexed over a **single ingress port 443**:
                    │
          Nginx HTTP SSL (:9443)
                    │
-    ┌──────────────┼──────────────┬──────────────┬──────────────┬──────────────┐
-    │              │              │              │              │              │
-Camouflage Site  3X-UI Panel  Subscriptions (x2) Telemt Proxy    VLESS /      AdGuard DoH
-    (:9443)      (Admin)      (Base64 & JSON)    (Custom Path)   Trojan      (Custom Path)
-               (Loopback)       (Loopback)         (:18080)    (WS/gRPC/UDS)   (:44712)
-                                                     │
-                                            On Censorship Probes
-                                                     │
-                                            Decoy Server (:18082)
-                                               (HTTP: 200 OK)
+    ┌──────────────┼──────────────┬──────────────┬──────────────┐
+    │              │              │              │              │
+Camouflage Site Subscriptions  Telemt Proxy    VLESS /        AdGuard DoH
+    (:9443)     (Base64 & JSON)   (:18080)        Trojan       (Custom Path)
+                                  │            (WS/gRPC/UDS)
+                          Decoy Server (:18082)
 ```
 
 ---

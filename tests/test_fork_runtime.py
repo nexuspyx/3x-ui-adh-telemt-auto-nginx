@@ -28,11 +28,20 @@ class ForkRuntime(unittest.TestCase):
         self.assertNotRegex(installer, r'chmod 644 .*privkey\.pem')
         self.assertNotIn('chmod 755 /root ', installer)
 
-    def test_panel_and_subscription_upstreams_use_verified_tls(self):
+    def test_panel_has_dedicated_https_port_outside_public_nginx(self):
         template = (ROOT / 'assets/nginx/vhost.conf.template').read_text()
-        self.assertEqual(template.count('proxy_pass https://127.0.0.1:__PANEL_PORT__;'), 1)
+        installer = (ROOT / 'install.sh').read_text()
+        self.assertNotIn('__PANEL_', template)
+        self.assertIn("('webListen', '0.0.0.0')", installer)
+        self.assertIn("('webPort', '${PANEL_PORT}')", installer)
+        self.assertIn("('webCertFile',", installer)
+        self.assertIn("('webKeyFile',", installer)
+        self.assertIn('https://${DOMAIN}:${PANEL_PORT}${PANEL_PATH}', installer)
+        self.assertNotRegex(installer, r'ufw allow [^\n]*PANEL_PORT')
+
+    def test_subscription_upstreams_use_verified_tls(self):
+        template = (ROOT / 'assets/nginx/vhost.conf.template').read_text()
         self.assertEqual(template.count('proxy_pass https://127.0.0.1:__SUB_PORT__;'), 3)
-        self.assertNotIn('proxy_pass http://127.0.0.1:__PANEL_PORT__;', template)
         self.assertNotIn('proxy_pass http://127.0.0.1:__SUB_PORT__;', template)
         self.assertIn('proxy_ssl_server_name on;', template)
         self.assertIn('proxy_ssl_name __DOMAIN__;', template)

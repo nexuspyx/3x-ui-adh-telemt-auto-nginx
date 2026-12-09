@@ -494,6 +494,16 @@ def is_port_in_use(port, exclude_current=None):
 
 
 def apply_service_changes(service_id, new_port, new_path, cfg):
+    if service_id in ("xui_panel", "sub_base64") and new_port not in (None, ""):
+        port = str(new_port)
+        if not re.fullmatch(r"[0-9]{1,5}", port) or not 1024 <= int(port) <= 65535:
+            return False, "Порт должен быть числом от 1024 до 65535."
+        new_port = int(port)
+        other_service = "sub_base64" if service_id == "xui_panel" else "xui_panel"
+        other_port = detect_live_services(cfg).get(other_service, {}).get("current_port", "")
+        if str(new_port) == str(other_port).lstrip("0"):
+            return False, "Панель 3X-UI и подписки должны использовать разные порты."
+
     domain = cfg.get("domain", "example.com")
     backup_dir = f"/tmp/server_mgr_backup_{int(time.time())}"
     os.makedirs(backup_dir, exist_ok=True)
@@ -510,7 +520,6 @@ def apply_service_changes(service_id, new_port, new_path, cfg):
     try:
         current_services = detect_live_services(cfg)
         target_svc = current_services.get(service_id, {})
-        cur_port = str(target_svc.get("current_port", ""))
         cur_path = str(target_svc.get("current_path", ""))
 
         # 1. 3X-UI PANEL
@@ -525,18 +534,6 @@ def apply_service_changes(service_id, new_port, new_path, cfg):
                     cur.execute("UPDATE settings SET value = ? WHERE key = 'webBasePath'", (norm_path,))
                 conn.commit()
                 conn.close()
-
-            if os.path.exists(nginx_vhost):
-                with open(nginx_vhost, "r") as f:
-                    content = f.read()
-                if new_path and cur_path:
-                    content = content.replace(f"location = {cur_path.rstrip('/')}", f"location = {norm_path.rstrip('/')}")
-                    content = content.replace(f"return 301 {cur_path};", f"return 301 {norm_path};")
-                    content = content.replace(f"location ^~ {cur_path}", f"location ^~ {norm_path}")
-                if new_port and cur_port:
-                    content = re.sub(r'(# === \[1\] 3X-UI WEB PANEL ===[\s\S]*?proxy_pass\s+https?://127\.0\.0\.1:)\d+', f'\\g<1>{new_port}', content)
-                with open(nginx_vhost, "w") as f:
-                    f.write(content)
 
         # 2. SUB BASE64
         elif service_id == "sub_base64":
@@ -3118,9 +3115,10 @@ class ServerManagerHandler(BaseHTTPRequestHandler):
             # Build Links Summary
             links = []
             if "xui_panel" in services:
+                panel = services["xui_panel"]
                 links.append({
                     "name": "Панель 3X-UI (HTTPS)",
-                    "url": f"https://{domain}{services['xui_panel']['current_path']}"
+                    "url": f"https://{domain}:{panel['current_port']}{panel['current_path']}"
                 })
             if "sub_base64" in services:
                 sub_path = services['sub_base64']['current_path'].rstrip("/") + "/"

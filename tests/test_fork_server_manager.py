@@ -226,7 +226,7 @@ class ForkServerManager(unittest.TestCase):
                 self.assertNotIn("unexpected shell UFW call", stdout)
                 self.assertNotIn("Авто-таймер", stdout)
 
-    def test_update_panel_port_preserves_nginx_upstream_scheme(self):
+    def test_panel_settings_do_not_edit_public_routes(self):
         root = self.config.parent
         db = root / "x-ui.db"
         nginx = root / "nginx"
@@ -242,13 +242,19 @@ class ForkServerManager(unittest.TestCase):
             conn.execute("CREATE TABLE settings(key TEXT, value TEXT)")
             conn.execute("CREATE TABLE inbounds(id INTEGER, protocol TEXT, port INTEGER, remark TEXT, settings TEXT, stream_settings TEXT, enable INTEGER)")
             conn.execute("INSERT INTO settings VALUES('webPort', '2053'), ('webBasePath', '/panel/')")
-        for scheme in ("http", "https"):
-            with self.subTest(scheme=scheme):
-                vhost.write_text(f"# === [1] 3X-UI WEB PANEL ===\nproxy_pass {scheme}://127.0.0.1:2053;\n")
-                success, message = environment["apply_service_changes"]("xui_panel", 2153, None, {"domain": "example.test"})
-                self.assertTrue(success, message)
-                self.assertIn(f"proxy_pass {scheme}://127.0.0.1:2153;", vhost.read_text())
-                self.assertEqual(environment["detect_live_services"]({"domain": "example.test"})["xui_panel"]["current_port"], "2153")
+        current_vhost = "location ^~ /panel/ { proxy_pass https://127.0.0.1:2096; }\n"
+        vhost.write_text(current_vhost)
+        apply_changes = environment["apply_service_changes"]
+        cfg = {"domain": "example.test"}
+        self.assertFalse(apply_changes("xui_panel", 443, None, cfg)[0])
+        self.assertFalse(apply_changes("xui_panel", 2096, None, cfg)[0])
+        self.assertFalse(apply_changes("sub_base64", 2053, None, cfg)[0])
+        success, message = apply_changes("xui_panel", 65000, "/new-panel/", cfg)
+        self.assertTrue(success, message)
+        self.assertEqual(vhost.read_text(), current_vhost)
+        panel = environment["detect_live_services"](cfg)["xui_panel"]
+        self.assertEqual(panel["current_port"], "65000")
+        self.assertEqual(panel["current_path"], "/new-panel/")
 
 
 if __name__ == "__main__":

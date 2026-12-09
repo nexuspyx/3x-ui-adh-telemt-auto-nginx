@@ -530,7 +530,7 @@ paths=()
 path_modes=()
 if [[ "$PATH_CHOICE" == 2 ]]; then
     set_path PANEL_PATH "Путь к веб-панели 3X-UI" "/xui/" directory 1
-    set_port PANEL_PORT "Внутренний порт панели управления 3X-UI" 2053 1
+    set_port PANEL_PORT "Отдельный HTTPS-порт панели управления 3X-UI" 2053 1
     set_path SUB_PATH "Путь для обычной подписки" "/sub/" directory 1
     set_path SUB_JSON_PATH "Путь для JSON подписки" "/sub-json/" directory 1
     set_path TG_PATH "Путь для Telegram Web Proxy" "${TG_PATH:-/tg}" prefix 1
@@ -600,8 +600,6 @@ for setting in SUB_PORT WS_PORT CASCADE_1_PORT CASCADE_2_PORT CASCADE_3_PORT TRO
     set_port "$setting" "$setting" "" 0
 done
 CASCADE_WS_PORT="$CASCADE_1_PORT"
-PANEL_PATH_NO_SLASH="${PANEL_PATH#/}"
-PANEL_PATH_NO_SLASH="${PANEL_PATH_NO_SLASH%/}"
 TG_PATH_NO_SLASH="${TG_PATH#/}"
 ADH_DOH_PATH_NO_SLASH="${ADH_DOH_PATH#/}"
 WS_PATH_NO_SLASH="${WS_PATH#/}"
@@ -609,7 +607,6 @@ XHTTP_PATH_NO_SLASH="${XHTTP_PATH#/}"
 TROJAN_PATH_NO_SLASH="$TROJAN_PATH"
 GRPC_PATH_NO_SLASH="$GRPC_PATH"
 
-PANEL_PATH_NO_SLASH_LEADING="/$PANEL_PATH_NO_SLASH"
 WS_PATH_LEADING="$WS_PATH"
 CASCADE_1_SUFFIX=$(gen_random_string 5 'a-zA-Z')
 CASCADE_1_PATH="$WS_PATH_LEADING/$CASCADE_1_SUFFIX"
@@ -632,7 +629,7 @@ ADH_USER="adguard_$(gen_random_string 6)"
 ADH_PASS="$(gen_random_string 14)"
 
 printf '\n  • Домен: %s (%s)\n' "$DOMAIN" "$SERVER_IP"
-printf '  • Панель 3X-UI: %s (внутренний порт %s)\n' "$PANEL_PATH" "$PANEL_PORT"
+printf '  • Панель 3X-UI: %s (отдельный HTTPS-порт %s)\n' "$PANEL_PATH" "$PANEL_PORT"
 printf '  • Модуль управления: /%s/ (порт %s)\n\n' "$MGMT_SECRET_PATH" "$MGMT_PORT"
 msg_ok "Все параметры приняты. Переходим к автоматической установке компонентов..."
 
@@ -714,6 +711,9 @@ server-manager/server-mgr
 server-manager/server-manager.service
 sub-template/index.html
 PROJECT_ASSETS
+if grep -q '__PANEL_' "$WORKDIR/assets/nginx/vhost.conf.template"; then
+    fail "Требуется шаблон Nginx без маршрутов к панели 3X-UI."
+fi
 bash -n "$WORKDIR/assets/install/releases.sh" || fail "Синтаксическая ошибка в подготовке релизов."
 source "$WORKDIR/assets/install/releases.sh"
 XUI_TAG=""
@@ -1021,7 +1021,7 @@ INSERT INTO settings (key, value) VALUES
     ('webDomain', ''),
     ('webCertFile', '/root/cert/${DOMAIN}/fullchain.pem'),
     ('webKeyFile', '/root/cert/${DOMAIN}/privkey.pem'),
-    ('webListen', '127.0.0.1'),
+    ('webListen', '0.0.0.0'),
     ('subListen', '127.0.0.1'),
     ('subCertFile', '/root/cert/${DOMAIN}/fullchain.pem'),
     ('subKeyFile', '/root/cert/${DOMAIN}/privkey.pem'),
@@ -1514,9 +1514,6 @@ ln -sf /etc/nginx/sites-available/telemt-panel.conf /etc/nginx/sites-enabled/tel
 # Настройка главного VHost 9443
 install -m 0644 "$WORKDIR/assets/nginx/vhost.conf.template" "$WORKDIR/vhost.conf.template"
 sed -e "s|__DOMAIN__|${DOMAIN}|g" \
-    -e "s|__PANEL_PATH_NO_SLASH__|${PANEL_PATH_NO_SLASH_LEADING}|g" \
-    -e "s|__PANEL_PATH__|${PANEL_PATH}|g" \
-    -e "s|__PANEL_PORT__|${PANEL_PORT}|g" \
     -e "s|__SUB_PATH__|${SUB_PATH}|g" \
     -e "s|__SUB_JSON_PATH__|${SUB_JSON_PATH}|g" \
     -e "s|__SUB_PORT__|${SUB_PORT}|g" \
@@ -1716,10 +1713,10 @@ cat << EOF > /root/server_credentials.txt
     Закрыть порт вручную: server-mgr close (или кнопка «Выход» в веб-интерфейсе)
 
 [1] ПАНЕЛЬ УПРАВЛЕНИЯ 3X-UI:
-    URL:              https://${DOMAIN}${PANEL_PATH}
+    URL:              https://${DOMAIN}:${PANEL_PORT}${PANEL_PATH}
     Логин:            ${PANEL_USER}
     Пароль:           ${PANEL_PASS}
-    Внутренний порт:  ${PANEL_PORT} (доступен только через HTTPS :443)
+    Статус в UFW:     ${PANEL_PORT}/tcp закрыт по умолчанию
     SSL сертификат:   УСТАНОВЛЕН (/root/cert/${DOMAIN}/fullchain.pem)
 
 [2] ПОДПИСКИ ДЛЯ КЛИЕНТОВ (2 ТИПА):
