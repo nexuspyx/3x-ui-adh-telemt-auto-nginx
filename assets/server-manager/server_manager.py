@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Build Timestamp: 12:18.08.11.2026
+# Build Timestamp: 19:28.10.12.2026
 """
 ==============================================================================
 «КОНФИГУРИРОВАНИЕ СЕРВЕРА» (SERVER CONFIGURATION MANAGER)
@@ -24,8 +24,9 @@ import secrets
 import subprocess
 import tempfile
 import threading
-from contextlib import contextmanager
-from urllib.parse import urlparse, parse_qs
+from contextlib import closing, contextmanager
+from pathlib import Path
+from urllib.parse import urlparse, parse_qs, quote
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 CONFIG_FILE = "/etc/server-manager/config.json"
@@ -206,17 +207,30 @@ def save_master_config(cfg):
     write_private_file(CONFIG_FILE, json.dumps(cfg, indent=2, ensure_ascii=False))
 
 
-def detect_live_services(cfg):
+def https_service_url(domain, port, path="/"):
+    if not re.fullmatch(r"[0-9]{1,5}", str(port)) or not 1 <= int(port) <= 65535:
+        raise ValueError("Invalid HTTPS port")
+    authority = domain if int(port) == 443 else f"{domain}:{int(port)}"
+    route = quote(path.lstrip("/"), safe="/%:@!$&'()*+,;=-._~")
+    return f"https://{authority}/{route}"
+
+
+def detect_live_services(cfg, *, strict=False):
     domain = cfg.get("domain", "example.com")
     services = {}
 
     # 1. 3X-UI SQLite Database
     if os.path.exists(XUI_DB_PATH):
         try:
-            conn = sqlite3.connect(XUI_DB_PATH)
-            cur = conn.cursor()
-            cur.execute("SELECT key, value FROM settings WHERE key IN ('webPort', 'webBasePath', 'subPort', 'subPath', 'subJsonPath', 'webDomain')")
-            settings = dict(cur.fetchall())
+            database = Path(XUI_DB_PATH).as_uri() + "?mode=ro"
+            with closing(sqlite3.connect(database, uri=True, timeout=3)) as conn:
+                settings = dict(conn.execute(
+                    "SELECT key, value FROM settings WHERE key IN "
+                    "('webPort', 'webBasePath', 'subPort', 'subPath', 'subJsonPath')"
+                ))
+                inbounds = conn.execute(
+                    "SELECT id, remark, port, protocol, settings, stream_settings, tag FROM inbounds"
+                ).fetchall()
 
             services["xui_panel"] = {
                 "id": "xui_panel",
@@ -250,8 +264,6 @@ def detect_live_services(cfg):
             }
 
             # Inbounds
-            cur.execute("SELECT id, remark, port, protocol, settings, stream_settings, tag FROM inbounds")
-            inbounds = cur.fetchall()
             for ib in inbounds:
                 remark = ib[1]
                 port = str(ib[2])
@@ -356,8 +368,9 @@ def detect_live_services(cfg):
                 if "sub_json" in services:
                     services["sub_json"]["client_sub_id"] = client_sub_id
 
-            conn.close()
         except Exception as e:
+            if strict:
+                raise
             print(f"[WARN] Error reading x-ui db: {e}")
 
     # 2. Telemt config
@@ -372,12 +385,14 @@ def detect_live_services(cfg):
                 "name": "Telemt (Telegram Web Proxy)",
                 "protocol": "TG",
                 "current_port": tg_port_m.group(1) if tg_port_m else "18080",
-                "current_path": ("/" + tg_path_m.group(1)) if tg_path_m else "/tg",
+                "current_path": ("/" + tg_path_m.group(1).lstrip("/")) if tg_path_m else "/tg",
                 "has_path": True,
                 "has_port": True,
                 "badge": "Telemt"
             }
         except Exception as e:
+            if strict:
+                raise
             print(f"[WARN] Error reading telemt config: {e}")
 
     # 3. Telemt Panel
@@ -386,7 +401,9 @@ def detect_live_services(cfg):
         try:
             with open(telemt_panel_conf, "r") as f:
                 pc = f.read()
-            p_port_m = re.search(r'listen\s+(\d+)\s+ssl', pc)
+            p_port_m = re.search(
+                r'(?m)^\s*listen\s+(?:[^\s;]+:)?(\d+)\s+(?=[^;\n]*\bssl\b)', pc
+            )
             services["telemt_panel"] = {
                 "id": "telemt_panel",
                 "name": "Панель управления Telemt (HTTPS)",
@@ -397,17 +414,15 @@ def detect_live_services(cfg):
                 "has_port": True,
                 "badge": "TG-Panel"
             }
-        except Exception:
-            pass
+        except (OSError, UnicodeError):
+            if strict:
+                raise
 
     # 4. AdGuard Home config
     if os.path.exists(ADGUARD_CONF_PATH):
         try:
             with open(ADGUARD_CONF_PATH, "r") as f:
                 ac = f.read()
-            bind_port_m = re.search(r'bind_port:\s*(\d+)', ac)
-            doh_port_m = re.search(r'tls:[\s\S]*?port:\s*(\d+)', ac)
-
             bind_port_m = re.search(r'address:\s*(?:[0-9.]+:)?(\d+)', ac) or re.search(r'bind_port:\s*(\d+)', ac)
             web_port = bind_port_m.group(1) if bind_port_m else "3000"
 
@@ -428,9 +443,15 @@ def detect_live_services(cfg):
                 else:
                     doh_path = "/" + doh_path_m.group(1).lstrip("^/")
 
-                port_m = re.search(r'proxy_pass\s+http://127\.0\.0\.1:(\d+)', nc)
-                if port_m:
-                    doh_port = port_m.group(1)
+                route_pattern = r'(?:=|~\*?)\s+["\']?\^?' + re.escape(doh_path)
+                route_pattern += r"(?=[/\s(\"'$])"
+                for location in re.split(r"(?m)^[ \t]*location\s+", nc)[1:]:
+                    if not re.match(route_pattern, location):
+                        continue
+                    port_m = re.search(r'\bproxy_pass\s+https?://127\.0\.0\.1:(\d+)(?=[/;\s])', location)
+                    if port_m:
+                        doh_port = port_m.group(1)
+                        break
 
             services["adguard_doh"] = {
                 "id": "adguard_doh",
@@ -453,6 +474,8 @@ def detect_live_services(cfg):
                 "badge": "AdGuard-Web"
             }
         except Exception as e:
+            if strict:
+                raise
             print(f"[WARN] Error reading AdGuard config: {e}")
 
     return services
@@ -1213,6 +1236,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
       background: var(--btn-sec-hover);
     }
 
+    .btn-action:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
     /* === INSET GROUPED SECTIONS (APPLE HIG) === */
     .inset-section {
       margin-bottom: 28px;
@@ -1929,6 +1957,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
         Перезапустить стек
       </button>
 
+      <button type="button" class="btn-action" id="refresh-config-btn" onclick="fetchFullState(true)">
+        Обновить пути и порты
+      </button>
+
       <button class="btn-action" onclick="checkSSL()">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         <span id="ssl-btn-text">Проверить сертификат SSL</span>
@@ -2037,12 +2069,15 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     let currentServices = {};
     let serverConfig = {};
     let statsInterval = null;
+    let stateRequest = 0;
+    let toastTimer;
 
     function showToast(msg) {
       const toast = document.getElementById('toast');
       toast.innerText = msg;
       toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2800);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
     }
 
     function closeModal() {
@@ -2231,28 +2266,41 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         }).catch(() => {});
     }
 
-    function fetchFullState() {
-      fetch('api/state')
-        .then(r => r.json())
-        .then(data => {
-          serverConfig = data.config || {};
-          currentServices = data.services || {};
+    async function fetchFullState(manual = false) {
+      const request = ++stateRequest;
+      const button = document.getElementById('refresh-config-btn');
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      button.textContent = 'Обновление…';
+      try {
+        const response = await fetch('api/state', { cache: 'no-store' });
+        if (!response.ok) throw new Error('state');
+        const data = await response.json();
+        if (!data.config || !data.services || !Array.isArray(data.links)) throw new Error('state');
+        if (request !== stateRequest) return;
 
-          // Update Status
-          const st = data.status || {};
-          setDot('nginx', st.nginx);
-          setDot('xui', st.xui);
-          setDot('telemt', st.telemt);
-          setDot('adguard', st.adguard);
+        serverConfig = data.config;
+        currentServices = data.services;
+        const st = data.status || {};
+        setDot('nginx', st.nginx);
+        setDot('xui', st.xui);
+        setDot('telemt', st.telemt);
+        setDot('adguard', st.adguard);
+        document.getElementById('ssl-btn-text').textContent = data.ssl?.valid
+          ? `SSL: ${data.ssl.days_left} дн.` : 'Проверить сертификат SSL';
 
-          // Update SSL
-          if (data.ssl && data.ssl.valid) {
-            document.getElementById('ssl-btn-text').innerText = `SSL: ${data.ssl.days_left} дн.`;
-          }
-
-          renderServices(currentServices);
-          renderLinks(data.links || []);
-        });
+        renderServices(currentServices, manual);
+        renderLinks(data.links);
+        if (manual) showToast('Пути и порты обновлены');
+      } catch {
+        if (request === stateRequest) showToast('Не удалось обновить пути и порты. Попробуйте ещё раз.');
+      } finally {
+        if (request === stateRequest) {
+          button.disabled = false;
+          button.removeAttribute('aria-busy');
+          button.textContent = 'Обновить пути и порты';
+        }
+      }
     }
 
     function setDot(id, active) {
@@ -2312,9 +2360,16 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       }
     }
 
-    function renderServices(services) {
+    function escapeHTML(value) {
+      const element = document.createElement('span');
+      element.textContent = String(value ?? '');
+      return element.innerHTML.replace(/"/g, '&quot;');
+    }
+
+    function renderServices(services, keepDraft = false) {
       const container = document.getElementById('services-grid');
       if (!container) return;
+      const openRow = keepDraft && container.querySelector('.service-row-item.open');
       container.innerHTML = '';
 
       const GROUPS = [
@@ -2349,7 +2404,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
               <div class="input-row">
                 <label class="input-label" for="input-path-${s.id}">Новый путь / ServiceName</label>
                 <div class="input-field-wrap">
-                  <input id="input-path-${s.id}" class="apple-input" placeholder="${s.current_path}" onclick="event.stopPropagation()" />
+                  <input id="input-path-${s.id}" class="apple-input" placeholder="${escapeHTML(s.current_path)}" onclick="event.stopPropagation()" />
                   <button type="button" class="btn-dice" onclick="event.stopPropagation(); rollPath('${s.id}')" title="Сгенерировать случайный путь" aria-label="Случайный путь">Случайный</button>
                 </div>
               </div>
@@ -2362,7 +2417,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
               <div class="input-row">
                 <label class="input-label" for="input-port-${s.id}">Новый внутренний порт</label>
                 <div class="input-field-wrap">
-                  <input id="input-port-${s.id}" type="number" class="apple-input" placeholder="${s.current_port}" onclick="event.stopPropagation()" />
+                  <input id="input-port-${s.id}" type="number" class="apple-input" placeholder="${escapeHTML(s.current_port)}" onclick="event.stopPropagation()" />
                   <button type="button" class="btn-dice" onclick="event.stopPropagation(); rollPort('${s.id}')" title="Сгенерировать случайный свободный порт" aria-label="Случайный порт">Случайный</button>
                 </div>
               </div>
@@ -2381,8 +2436,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
                   <div class="service-titles">
                     <div class="service-name-text">${s.name}</div>
                     <div class="service-sub-details">
-                      <span>порт: <strong class="val-mono">${s.current_port}</strong></span>
-                      ${s.has_path ? `<span class="detail-sep">•</span><span class="detail-path">путь: <strong class="val-mono">${s.current_path}</strong></span>` : ''}
+                      <span>порт: <strong class="val-mono">${escapeHTML(s.current_port)}</strong></span>
+                      ${s.has_path ? `<span class="detail-sep">•</span><span class="detail-path">путь: <strong class="val-mono">${escapeHTML(s.current_path)}</strong></span>` : ''}
                     </div>
                   </div>
                 </div>
@@ -2425,6 +2480,16 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
         container.appendChild(sec);
       });
+
+      const refreshedRow = openRow && document.getElementById(openRow.id);
+      if (refreshedRow) {
+        refreshedRow.classList.add('open');
+        refreshedRow.querySelector('.service-row-main').setAttribute('aria-expanded', 'true');
+        openRow.querySelectorAll('input').forEach(oldInput => {
+          const input = document.getElementById(oldInput.id);
+          if (input) input.value = oldInput.value;
+        });
+      }
     }
 
     function rollPort(id) {
@@ -2455,8 +2520,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       }
 
       let desc = `Применить новые параметры для <b>${s.name}</b>?<br><br>`;
-      if (newPort) desc += `• Порт: <s>${s.current_port}</s> → <b>${newPort}</b><br>`;
-      if (newPath) desc += `• Путь: <s>${s.current_path}</s> → <b>${newPath}</b><br>`;
+      if (newPort) desc += `• Порт: <s>${escapeHTML(s.current_port)}</s> → <b>${newPort}</b><br>`;
+      if (newPath) desc += `• Путь: <s>${escapeHTML(s.current_path)}</s> → <b>${escapeHTML(newPath)}</b><br>`;
       desc += `<br><span style="color:#FF9500">Параметры автоматически обновятся в Nginx, SQLite 3X-UI и сервисах.</span>`;
 
       document.getElementById('modal-title').innerText = 'Подтверждение изменений';
@@ -2490,23 +2555,27 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     }
 
     function renderLinks(links) {
-      const c = document.getElementById('links-container');
-      c.innerHTML = '';
+      const container = document.getElementById('links-container');
+      container.replaceChildren();
 
-      links.forEach(l => {
+      links.forEach(link => {
         const item = document.createElement('div');
         item.className = 'link-item';
         item.innerHTML = `
           <div class="link-info">
-            <div class="link-name">${l.name}</div>
-            <div class="link-url">${l.url}</div>
+            <div class="link-name"></div>
+            <div class="link-url"></div>
           </div>
           <div class="link-actions">
-            <button class="btn-copy" onclick="copyToClipboard(this, '${l.url.replace(/'/g, "\\'")}')">Скопировать</button>
-            <button class="btn-qr" onclick="openQR('${l.url.replace(/'/g, "\\'")}', '${l.name}')">QR</button>
+            <button type="button" class="btn-copy">Скопировать</button>
+            <button type="button" class="btn-qr">QR</button>
           </div>
         `;
-        c.appendChild(item);
+        item.querySelector('.link-name').textContent = link.name;
+        item.querySelector('.link-url').textContent = link.url;
+        item.querySelector('.btn-copy').addEventListener('click', event => copyToClipboard(event.currentTarget, link.url));
+        item.querySelector('.btn-qr').addEventListener('click', () => openQR(link.url, link.name));
+        container.appendChild(item);
       });
     }
 
@@ -2991,16 +3060,20 @@ class ServerManagerHandler(BaseHTTPRequestHandler):
         if rel_path == "api/state":
             domain = cfg.get("domain", "example.com")
             server_ip = cfg.get("server_ip", "127.0.0.1")
-            services = detect_live_services(cfg)
+            try:
+                services = detect_live_services(cfg, strict=True)
+                panel_urls = {
+                    key: https_service_url(domain, services[key]["current_port"], services[key]["current_path"])
+                    for key in ("xui_panel", "telemt_panel") if key in services
+                }
+            except Exception:
+                self.send_json({"error": "Не удалось прочитать конфигурацию служб."}, code=503)
+                return
 
             # Build Links Summary
             links = []
-            if "xui_panel" in services:
-                panel = services["xui_panel"]
-                links.append({
-                    "name": "Панель 3X-UI (HTTPS)",
-                    "url": f"https://{domain}:{panel['current_port']}{panel['current_path']}"
-                })
+            if "xui_panel" in panel_urls:
+                links.append({"name": "Панель 3X-UI (HTTPS)", "url": panel_urls["xui_panel"]})
             if "sub_base64" in services:
                 sub_path = services['sub_base64']['current_path'].rstrip("/") + "/"
                 client_sid = services['sub_base64'].get("client_sub_id")
@@ -3051,10 +3124,6 @@ class ServerManagerHandler(BaseHTTPRequestHandler):
                         "name": "Telemt Web Proxy (Telegram)",
                         "url": f"tg://webproxy?server={domain}%2F{tg_p}&secret={tg_s}"
                     })
-                    links.append({
-                        "name": "Classic MTProto (через порт 443)",
-                        "url": f"tg://proxy?server={domain}&port=443&secret=dd{tg_s}"
-                    })
                 else:
                     links.append({
                         "name": "Telemt Web Proxy (Telegram)",
@@ -3073,7 +3142,7 @@ class ServerManagerHandler(BaseHTTPRequestHandler):
             if "telemt_panel" in services:
                 links.append({
                     "name": "Панель Telemt HTTPS",
-                    "url": f"https://{domain}:{services['telemt_panel']['current_port']}"
+                    "url": panel_urls["telemt_panel"]
                 })
 
             safe_cfg = {
