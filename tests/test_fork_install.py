@@ -122,6 +122,13 @@ class ForkInstallerTest(unittest.TestCase):
         self.assertEqual(self.ready(result)[1:5], ["2053", "54892", "/xui/", "/sub/"])
         self.assertIn("1 или 2", result.stdout)
 
+    def test_console_summary_hides_panel_port_and_path(self):
+        result = run_wizard(PANEL_PORT="65000", PANEL_PATH="/private-panel/")
+        self.assertEqual(self.ready(result)[1], "65000")
+        terminal_output = result.stdout.partition("READY|")[0]
+        self.assertNotIn("65000", terminal_output)
+        self.assertNotIn("/private-panel/", terminal_output)
+
     def test_eof_stops_instead_of_repeating_required_question(self):
         self.stopped(run_wizard(DOMAIN=""), "EOF")
 

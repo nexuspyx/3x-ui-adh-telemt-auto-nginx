@@ -629,7 +629,6 @@ ADH_USER="adguard_$(gen_random_string 6)"
 ADH_PASS="$(gen_random_string 14)"
 
 printf '\n  • Домен: %s (%s)\n' "$DOMAIN" "$SERVER_IP"
-printf '  • Панель 3X-UI: %s (отдельный HTTPS-порт %s)\n' "$PANEL_PATH" "$PANEL_PORT"
 printf '  • Модуль управления: /%s/ (порт %s)\n\n' "$MGMT_SECRET_PATH" "$MGMT_PORT"
 msg_ok "Все параметры приняты. Переходим к автоматической установке компонентов..."
 
