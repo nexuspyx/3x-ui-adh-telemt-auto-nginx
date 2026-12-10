@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Build Timestamp: 19:44.10.12.2026
+# Build Timestamp: 19:57.10.12.2026
 """
 ==============================================================================
 «КОНФИГУРИРОВАНИЕ СЕРВЕРА» (SERVER CONFIGURATION MANAGER)
@@ -1028,6 +1028,31 @@ MANAGER_THEME_CSS = r"""
 
     button, input { font-family: inherit; }
 
+    .btn-theme-toggle, .btn-settings, .btn-logout {
+      min-width: var(--touch-target-min);
+      min-height: var(--touch-target-min);
+      border-radius: var(--radius-small);
+      background: var(--btn-sec-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-theme-toggle:hover, .btn-settings:hover, .btn-logout:hover {
+      background: var(--btn-sec-hover);
+    }
+
+    .theme-icon-sun, .theme-light .theme-icon-moon { display: none; }
+    .theme-light .theme-icon-sun { display: block; }
+
     button:focus-visible, input:focus-visible, a:focus-visible, [role="button"]:focus-visible {
       outline: 2px solid var(--focus-color);
       outline-offset: 3px;
@@ -1145,10 +1170,29 @@ MANAGER_THEME_CSS = r"""
     }
 """
 
+MANAGER_THEME_BUTTON = """<button type="button" class="btn-theme-toggle" aria-pressed="false" aria-label="Светлая / Тёмная тема" title="Переключить тему">
+  <svg class="theme-icon-sun" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+  <svg class="theme-icon-moon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+</button>"""
+
 MANAGER_THEME_INIT = """  <script>
     try {
       document.documentElement.classList.toggle('theme-light', localStorage.getItem('mgmt_theme') === 'light');
     } catch {}
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const button = document.querySelector('.btn-theme-toggle');
+      if (!button) return;
+      const root = document.documentElement;
+      button.setAttribute('aria-pressed', String(root.classList.contains('theme-light')));
+      button.addEventListener('click', () => {
+        const isLight = root.classList.toggle('theme-light');
+        button.setAttribute('aria-pressed', String(isLight));
+        try {
+          localStorage.setItem('mgmt_theme', isLight ? 'light' : 'dark');
+        } catch {}
+      });
+    });
   </script>"""
 
 HTML_PAGE = r"""<!DOCTYPE html>
@@ -1280,28 +1324,6 @@ __THEME_CSS__
       border-radius: 4px;
       transition: width 0.4s ease;
       background: var(--accent-cyan);
-    }
-
-    .btn-theme-toggle, .btn-settings, .btn-logout {
-      min-width: var(--touch-target-min);
-      min-height: var(--touch-target-min);
-      border-radius: var(--radius-small);
-      background: var(--btn-sec-bg);
-      border: 1px solid var(--card-border);
-      color: var(--text-main);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 7px 12px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.2s ease;
-    }
-
-    .btn-theme-toggle:hover, .btn-settings:hover, .btn-logout:hover {
-      background: var(--btn-sec-hover);
     }
 
     /* === STACK STATUS SECTION === */
@@ -1709,10 +1731,8 @@ __THEME_CSS__
       flex-wrap: wrap;
     }
 
-    .panel-link-row { flex-wrap: nowrap; }
-    .panel-link-row .link-info { flex: 1 1 auto; }
+    .panel-link-row .link-info { flex: 1 1 92px; }
     .panel-link-row .link-name { margin-bottom: 0; overflow-wrap: anywhere; }
-    .panel-link { flex: 0 0 auto; padding: 8px 16px; }
 
     .link-item:last-child {
       border-bottom: none;
@@ -1737,12 +1757,14 @@ __THEME_CSS__
     }
 
     .link-actions {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--touch-target-min);
       gap: 8px;
-      flex-wrap: wrap;
+      width: 10.5rem;
+      max-width: 100%;
     }
 
-    .btn-copy, .btn-qr {
+    .btn-copy, .btn-qr, .panel-link {
       min-height: var(--touch-target-min);
       min-width: var(--touch-target-min);
       padding: 8px 12px;
@@ -1760,7 +1782,14 @@ __THEME_CSS__
       transition: all 0.2s ease;
     }
 
-    .btn-copy:hover, .btn-qr:hover {
+    .panel-link {
+      grid-column: 1 / -1;
+      color: var(--accent-cyan);
+      border-color: var(--btn-sec-border);
+      text-decoration: none;
+    }
+
+    .btn-copy:hover, .btn-qr:hover, .panel-link:hover {
       background: var(--btn-sec-hover);
     }
 
@@ -2002,7 +2031,6 @@ __THEME_CSS__
       .metric-pill { gap: 4px; padding: 6px; }
       .stack-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .stack-actions > button { min-width: 0; text-align: left; }
-      .panel-link { padding-inline: 12px; }
       .status-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .status-card { padding: 10px; }
       .status-left { gap: 7px; }
@@ -2040,10 +2068,7 @@ __THEME_INIT__
           <h1 class="brand-title">Конфигурирование сервера</h1>
         </div>
         <div class="nav-actions">
-          <button class="btn-theme-toggle" onclick="toggleTheme()" aria-label="Светлая / Тёмная тема" title="Переключить тему">
-            <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-            <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-          </button>
+          __THEME_BUTTON__
           <button class="btn-settings" onclick="openSettingsModal()">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             Настройки
@@ -2746,8 +2771,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           item.classList.add('panel-link-row');
           item.innerHTML = `
             <div class="link-info"><div class="link-name"></div></div>
-            <a class="primary-action panel-link" target="_blank" rel="noopener noreferrer"
-               title="Открывается в новой вкладке">Перейти</a>
+            <div class="link-actions">
+              <a class="panel-link" target="_blank" rel="noopener noreferrer"
+                 title="Открывается в новой вкладке">Перейти</a>
+            </div>
           `;
           item.querySelector('.link-name').textContent = link.name;
           item.querySelector('a').href = destination.href;
@@ -2841,31 +2868,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       }
     });
 
-    function toggleTheme() {
-      const isLight = document.documentElement.classList.toggle('theme-light');
-      try {
-        localStorage.setItem('mgmt_theme', isLight ? 'light' : 'dark');
-      } catch {}
-      updateThemeIcon();
-    }
-
-    function updateThemeIcon() {
-      const isLight = document.documentElement.classList.contains('theme-light');
-      const sun = document.getElementById('theme-icon-sun');
-      const moon = document.getElementById('theme-icon-moon');
-      if (sun && moon) {
-        if (isLight) {
-          sun.style.display = 'block';
-          moon.style.display = 'none';
-        } else {
-          sun.style.display = 'none';
-          moon.style.display = 'block';
-        }
-      }
-    }
-
-    updateThemeIcon();
-
     // Initial load
     fetchFullState();
     fetchStats();
@@ -2875,7 +2877,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 </html>
 """.replace("__THEME_CSS__", MANAGER_THEME_CSS).replace(
     "__THEME_INIT__", MANAGER_THEME_INIT
-).replace("__BRAND_ICON__", FAVICON_DATA_URI)
+).replace("__BRAND_ICON__", FAVICON_DATA_URI).replace("__THEME_BUTTON__", MANAGER_THEME_BUTTON)
 
 LOGIN_PAGE = """<!DOCTYPE html>
 <html lang="ru">
@@ -2901,6 +2903,14 @@ __THEME_CSS__
       box-shadow: inset 0 1px 0 var(--surface-highlight), 0 32px 70px -16px var(--surface-shadow);
       -webkit-backdrop-filter: blur(20px) saturate(145%);
       backdrop-filter: blur(20px) saturate(145%);
+    }
+
+    .login-card .window-bar { min-height: 52px; }
+
+    .login-card .btn-theme-toggle {
+      position: absolute;
+      inset-inline-end: 4px;
+      inset-block-start: 4px;
     }
 
     .login-content { padding: clamp(20px, 6vw, 32px); }
@@ -2957,6 +2967,7 @@ __THEME_INIT__
     <div class="window-bar">
       <span class="window-lights" aria-hidden="true"><span></span><span></span><span></span></span>
       Вход администратора
+      __THEME_BUTTON__
     </div>
     <div class="login-content">
       <div class="login-header">
@@ -3006,7 +3017,7 @@ __THEME_INIT__
 </html>
 """.replace("__THEME_CSS__", MANAGER_THEME_CSS).replace(
     "__THEME_INIT__", MANAGER_THEME_INIT
-).replace("__BRAND_ICON__", FAVICON_DATA_URI)
+).replace("__BRAND_ICON__", FAVICON_DATA_URI).replace("__THEME_BUTTON__", MANAGER_THEME_BUTTON)
 
 LOGGED_OUT_PAGE = """<!DOCTYPE html>
 <html lang="ru">
