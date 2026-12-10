@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<!-- Build Timestamp: 19:00.31.10.2026 -->
+<!-- Build Timestamp: 20:11.10.12.2026 -->
 <html lang="ru" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#000000" id="metaThemeColor">
+  <meta name="theme-color" content="#07090e" id="metaThemeColor">
   <title>VPN сервис</title>
 
   <!-- Apple Blue Shield Favicon -->
@@ -25,7 +25,7 @@
         }
         document.documentElement.setAttribute("data-theme", theme);
         var meta = document.getElementById("metaThemeColor");
-        if (meta) meta.setAttribute("content", theme === "light" ? "#F2F2F7" : "#000000");
+        if (meta) meta.setAttribute("content", theme === "light" ? "#f0f2f7" : "#07090e");
       } catch (e) {}
     })();
   </script>
@@ -36,80 +36,86 @@
        ========================================================================== */
     :root,
     html[data-theme="dark"] {
-      --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", -system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
 
-      --sys-bg: #000000;
-      --sys-bg-mesh: radial-gradient(circle at 50% -15%, #181824 0%, #000000 70%);
-      --sys-card: rgba(28, 28, 30, 0.72);
-      --sys-card-solid: #1c1c1e;
-      --sys-card-elevated: rgba(44, 44, 46, 0.85);
-      --sys-border: rgba(255, 255, 255, 0.12);
-      --sys-border-subtle: rgba(255, 255, 255, 0.06);
-      --sys-text: #FFFFFF;
-      --sys-text-sec: rgba(235, 235, 245, 0.62);
-      --sys-text-ter: rgba(235, 235, 245, 0.35);
-      --sys-separator: rgba(84, 84, 88, 0.35);
-      --sys-fill: rgba(255, 255, 255, 0.08);
-      --sys-fill-hover: rgba(255, 255, 255, 0.14);
-      --sys-input-bg: rgba(118, 118, 128, 0.22);
-      --sys-nav-bg: rgba(20, 20, 22, 0.82);
+      --sys-bg: #07090e;
+      --sys-bg-mesh: radial-gradient(ellipse at 58% -15%, rgba(31, 123, 194, 0.21), transparent 63%),
+        radial-gradient(ellipse at 10% 110%, rgba(110, 67, 186, 0.20), transparent 67%);
+      --sys-card: rgba(20, 25, 37, 0.78);
+      --sys-card-solid: #182032;
+      --sys-card-elevated: rgba(24, 30, 45, 0.97);
+      --sys-border: rgba(222, 231, 254, 0.18);
+      --sys-border-subtle: rgba(222, 231, 254, 0.12);
+      --sys-text: #f5f5f7;
+      --sys-text-sec: #a6b3c9;
+      --sys-text-ter: #95a4be;
+      --sys-separator: rgba(222, 231, 254, 0.13);
+      --sys-fill: rgba(234, 241, 255, 0.07);
+      --sys-fill-hover: rgba(211, 227, 255, 0.13);
+      --sys-input-bg: rgba(255, 255, 255, 0.07);
+      --sys-nav-bg: rgba(16, 22, 34, 0.88);
 
       --accent-blue: #0A84FF;
       --accent-blue-hover: #0071E3;
-      --accent-green: #30D158;
-      --accent-orange: #FF9F0A;
-      --accent-red: #FF453A;
+      --accent-green: #80d5a5;
+      --accent-orange: #ffbf6a;
+      --accent-red: #ffa9ad;
       --accent-purple: #BF5AF2;
       --accent-indigo: #5E5CE6;
       --accent-teal: #64D2FF;
 
       --ring-track: rgba(255, 255, 255, 0.07);
       --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
-      --shadow-m: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --shadow-m: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 30px -16px rgba(0, 0, 0, 0.42);
       --shadow-l: 0 16px 48px rgba(0, 0, 0, 0.60);
       --qr-card-border: rgba(255, 255, 255, 0.15);
 
-      --radius-xl: 22px;
+      --radius-xl: 24px;
       --radius-l: 16px;
-      --radius-m: 13px;
+      --radius-m: 12px;
       --radius-s: 10px;
       --radius-full: 9999px;
       --touch-min: 44px;
       --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+      color-scheme: dark;
+      --focus-color: #93c9ff;
     }
 
     html[data-theme="light"] {
-      --sys-bg: #F2F2F7;
-      --sys-bg-mesh: radial-gradient(circle at 50% -15%, #E5E5EA 0%, #F2F2F7 70%);
-      --sys-card: rgba(255, 255, 255, 0.86);
-      --sys-card-solid: #FFFFFF;
-      --sys-card-elevated: rgba(255, 255, 255, 0.98);
-      --sys-border: rgba(0, 0, 0, 0.08);
-      --sys-border-subtle: rgba(0, 0, 0, 0.04);
-      --sys-text: #000000;
-      --sys-text-sec: rgba(60, 60, 67, 0.65);
-      --sys-text-ter: rgba(60, 60, 67, 0.38);
-      --sys-separator: rgba(60, 60, 67, 0.16);
-      --sys-fill: rgba(118, 118, 128, 0.12);
-      --sys-fill-hover: rgba(118, 118, 128, 0.18);
-      --sys-input-bg: rgba(118, 118, 128, 0.12);
-      --sys-nav-bg: rgba(255, 255, 255, 0.85);
+      --sys-bg: #f0f2f7;
+      --sys-bg-mesh: radial-gradient(ellipse at 58% -15%, rgba(38, 129, 219, 0.15), transparent 63%),
+        radial-gradient(ellipse at 10% 110%, rgba(124, 81, 203, 0.14), transparent 67%);
+      --sys-card: rgba(255, 255, 255, 0.72);
+      --sys-card-solid: #ffffff;
+      --sys-card-elevated: #f8faff;
+      --sys-border: rgba(35, 54, 91, 0.18);
+      --sys-border-subtle: rgba(35, 54, 91, 0.12);
+      --sys-text: #1d2434;
+      --sys-text-sec: #505e75;
+      --sys-text-ter: #58667c;
+      --sys-separator: rgba(35, 54, 91, 0.13);
+      --sys-fill: rgba(36, 61, 110, 0.06);
+      --sys-fill-hover: rgba(40, 67, 115, 0.11);
+      --sys-input-bg: rgba(36, 61, 110, 0.07);
+      --sys-nav-bg: rgba(248, 250, 255, 0.90);
 
       --accent-blue: #007AFF;
       --accent-blue-hover: #0062CC;
-      --accent-green: #34C759;
-      --accent-orange: #FF9500;
-      --accent-red: #FF3B30;
+      --accent-green: #22653e;
+      --accent-orange: #8c4c08;
+      --accent-red: #a33442;
       --accent-purple: #AF52DE;
       --accent-indigo: #5856D6;
       --accent-teal: #32ADE6;
 
       --ring-track: rgba(0, 0, 0, 0.06);
       --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
-      --shadow-m: 0 8px 24px rgba(0, 0, 0, 0.08);
+      --shadow-m: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 12px 30px -16px rgba(45, 59, 100, 0.16);
       --shadow-l: 0 16px 40px rgba(0, 0, 0, 0.12);
       --qr-card-border: rgba(0, 0, 0, 0.08);
+      color-scheme: light;
+      --focus-color: #2464c6;
     }
 
     /* Reset & Base */
@@ -123,25 +129,39 @@
 
     body {
       font-family: var(--font-stack);
+      isolation: isolate;
       background-color: var(--sys-bg);
-      background-image: var(--sys-bg-mesh);
-      background-attachment: fixed;
       color: var(--sys-text);
       line-height: 1.45;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      overflow-x: hidden;
-      padding-bottom: env(safe-area-inset-bottom, 24px);
+      min-height: 100dvh;
+      padding-bottom: max(20px, env(safe-area-inset-bottom));
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    /* Container */
+    body::before {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      content: "";
+      background: var(--sys-bg-mesh), var(--sys-bg);
+    }
+
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 2px solid var(--focus-color);
+      outline-offset: 3px;
+    }
+
+    /* Контент подписки */
     .container {
       width: 100%;
-      max-width: 660px;
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 16px 16px 48px;
+      padding: 18px max(16px, env(safe-area-inset-right)) 36px
+        max(16px, env(safe-area-inset-left));
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -161,10 +181,13 @@
     }
 
     .nav-content {
-      max-width: 660px;
+      max-width: 1080px;
       margin: 0 auto;
-      height: 54px;
-      padding: 0 16px;
+      min-height: 64px;
+      padding: max(6px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+        6px max(16px, env(safe-area-inset-left));
+      flex-wrap: wrap;
+      gap: 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -181,19 +204,22 @@
     }
 
     .nav-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo));
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      border-radius: var(--radius-m);
+      border: 1px solid var(--sys-border);
+      background: linear-gradient(145deg, rgba(0, 113, 227, 0.42), rgba(91, 81, 179, 0.4));
       display: flex;
       align-items: center;
       justify-content: center;
       color: #FFFFFF;
-      box-shadow: 0 3px 10px rgba(10, 132, 255, 0.35);
+      box-shadow: var(--shadow-sm);
     }
 
     .nav-controls {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
@@ -226,7 +252,8 @@
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s var(--ease-spring);
-      min-height: 28px;
+      min-height: var(--touch-min);
+      min-width: var(--touch-min);
       user-select: none;
       -webkit-user-select: none;
     }
@@ -255,25 +282,34 @@
 
     /* Hero Card */
     .hero-card {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(230px, 0.85fr);
+      grid-template-areas: "heading qr" "actions qr";
       align-items: center;
-      position: relative;
-      overflow: hidden;
+      gap: 20px 36px;
+      padding: clamp(18px, 4vw, 34px);
     }
 
     .hero-top {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      grid-area: heading;
+      display: grid;
+      justify-items: start;
+      gap: 10px;
+      align-self: end;
+    }
+
+    .hero-actions {
+      grid-area: actions;
+      display: grid;
+      align-self: start;
       gap: 8px;
-      margin-bottom: 12px;
+      width: min(100%, 380px);
     }
 
     .hero-title {
-      font-size: 24px;
+      font-size: clamp(24px, 4vw, 34px);
       font-weight: 700;
+      line-height: 1.16;
       letter-spacing: -0.025em;
       color: var(--sys-text);
     }
@@ -329,11 +365,12 @@
 
     /* Centered QR Box */
     .qr-container-card {
+      grid-area: qr;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      margin: 14px 0 16px;
+      margin: 0;
       text-align: center;
       width: 100%;
     }
@@ -405,13 +442,14 @@
     }
 
     .btn-primary {
-      background: var(--accent-blue);
+      background: linear-gradient(180deg, #176cd6, #1254ae);
+      border: 1px solid rgba(196, 224, 255, 0.46);
       color: #FFFFFF;
-      box-shadow: 0 4px 14px rgba(10, 132, 255, 0.35);
+      box-shadow: 0 6px 16px -4px rgba(0, 113, 227, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.23);
     }
 
     .btn-primary:hover {
-      background: var(--accent-blue-hover);
+      background: linear-gradient(180deg, #1a70db, #155fbe);
     }
 
     .btn-secondary {
@@ -424,52 +462,11 @@
       background: var(--sys-fill-hover);
     }
 
-    /* Prominent Sub & JSON Action Buttons */
-    .sub-actions-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      width: 100%;
-      margin-top: 10px;
-    }
-
-    .action-pill-btn {
-      padding: 10px 14px;
-      min-height: 42px;
-      font-size: 13.5px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      border-radius: var(--radius-m);
-      background: var(--sys-fill);
-      border: 1px solid var(--sys-border);
-      color: var(--sys-text);
-      text-decoration: none;
-      transition: all 0.2s var(--ease-spring);
-    }
-
-    .action-pill-btn:hover {
-      background: var(--sys-fill-hover);
-      border-color: var(--accent-blue);
-    }
-
-    .action-pill-btn:active {
-      transform: scale(0.98);
-    }
-
     /* Stats Grid */
     .stats-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
-    }
-
-    @media (max-width: 540px) {
-      .stats-grid {
-        grid-template-columns: 1fr;
-      }
     }
 
     .stat-card {
@@ -631,7 +628,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 12px;
+      padding: 8px 6px;
       border-radius: var(--radius-s);
       border: none;
       background: transparent;
@@ -641,7 +638,7 @@
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s var(--ease-spring);
-      min-height: 36px;
+      min-height: var(--touch-min);
       white-space: nowrap;
     }
 
@@ -747,28 +744,28 @@
 
     .app-btn-connect {
       padding: 7px 14px;
-      border-radius: var(--radius-full);
+      border-radius: var(--radius-m);
       font-size: 13px;
       font-weight: 600;
-      background: var(--accent-blue);
-      color: #FFFFFF;
-      border: none;
+      background: var(--sys-fill);
+      color: var(--sys-text);
+      border: 1px solid var(--sys-border);
       cursor: pointer;
       text-decoration: none;
       transition: all 0.2s var(--ease-spring);
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      min-height: 32px;
+      min-height: var(--touch-min);
     }
 
     .app-btn-connect:hover {
-      background: var(--accent-blue-hover);
+      background: var(--sys-fill-hover);
     }
 
     .app-btn-icon {
-      width: 32px;
-      height: 32px;
+      width: var(--touch-min);
+      height: var(--touch-min);
       border-radius: var(--radius-full);
       background: var(--sys-card-solid);
       border: 1px solid var(--sys-border);
@@ -805,16 +802,15 @@
 
     .search-input {
       width: 100%;
-      height: 42px;
+      height: var(--touch-min);
       padding: 0 14px 0 38px;
       border-radius: var(--radius-m);
       background: var(--sys-input-bg);
       border: 1px solid var(--sys-border-subtle);
       color: var(--sys-text);
       font-family: var(--font-stack);
-      font-size: 14px;
-      outline: none;
-      transition: all 0.2s ease;
+      font-size: 16px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .search-input:focus {
@@ -916,7 +912,9 @@
 
     .server-btn {
       padding: 6px 12px;
-      border-radius: var(--radius-full);
+      min-height: var(--touch-min);
+      min-width: var(--touch-min);
+      border-radius: var(--radius-m);
       font-size: 12px;
       font-weight: 600;
       background: var(--sys-card-solid);
@@ -926,7 +924,8 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: all 0.2s var(--ease-spring);
+      justify-content: center;
+      transition: background-color 0.2s var(--ease-spring);
     }
 
     .server-btn:hover {
@@ -946,21 +945,27 @@
       align-items: center;
       justify-content: center;
       z-index: 100;
-      padding: 16px;
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
       transition: opacity 0.25s ease;
     }
 
     .modal-overlay.active {
       opacity: 1;
+      visibility: visible;
       pointer-events: auto;
     }
 
     .modal-sheet {
       width: 100%;
       max-width: 360px;
-      background: var(--sys-card-solid);
+      max-height: 100%;
+      overflow: auto;
+      overscroll-behavior: contain;
+      background: var(--sys-card-elevated);
       border: 1px solid var(--sys-border);
       border-radius: var(--radius-xl);
       padding: 24px;
@@ -988,17 +993,20 @@
     /* Toast Notification */
     .toast-pill {
       position: fixed;
-      bottom: 24px;
+      bottom: max(20px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%) translateY(60px);
-      background: rgba(30, 30, 32, 0.95);
-      color: #FFFFFF;
+      background: var(--sys-card-elevated);
+      color: var(--sys-text);
       padding: 10px 18px;
-      border-radius: var(--radius-full);
+      width: max-content;
+      max-width: calc(100% - 32px);
+      overflow-wrap: anywhere;
+      border-radius: var(--radius-l);
       font-size: 14px;
       font-weight: 600;
       box-shadow: var(--shadow-l);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      border: 1px solid var(--sys-border);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       display: flex;
@@ -1016,6 +1024,17 @@
     }
 
     /* Footer: Clean, No Apple Edition text */
+    .announcement {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      overflow-wrap: anywhere;
+      font-size: 14px;
+    }
+
+    .announcement svg { flex: 0 0 auto; }
+
     footer {
       text-align: center;
       margin-top: 10px;
@@ -1024,6 +1043,41 @@
       gap: 4px;
       font-size: 12px;
       color: var(--sys-text-ter);
+    }
+
+    @media (max-width: 640px) {
+      .nav-content { min-height: 60px; }
+      .nav-brand { font-size: 15px; }
+      .nav-icon { width: 34px; height: 34px; }
+      #themeSwitch .segment-text { display: none; }
+      .hero-card {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "heading" "qr" "actions";
+        justify-items: center;
+        gap: 14px;
+      }
+      .hero-top { justify-items: center; text-align: center; }
+      .stats-grid { grid-template-columns: minmax(0, 1fr); }
+      .platform-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .platform-tab-btn { padding-inline: 3px; font-size: 12px; }
+      .app-card, .server-item { flex-wrap: wrap; }
+      .app-left, .server-left { flex-basis: 100%; }
+      .app-name, .app-desc, .server-name { white-space: normal; overflow-wrap: anywhere; }
+      .app-actions, .server-actions { margin-inline-start: 0; }
+    }
+
+    @media (max-width: 365px) {
+      .nav-bar { position: static; }
+      .nav-controls { gap: 6px; }
+      .segmented-control { padding: 2px; }
+      .segment-btn { padding-inline: 5px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
@@ -1050,7 +1104,7 @@
 
         <!-- Theme Switcher: Day | Night -->
         <div class="segmented-control" id="themeSwitch" role="group" aria-label="Theme">
-          <button type="button" class="segment-btn" id="themeDayBtn" onclick="setAppTheme('light')" title="День">
+          <button type="button" class="segment-btn" id="themeDayBtn" onclick="setAppTheme('light')" title="День" aria-pressed="false">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="5"></circle>
               <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -1064,7 +1118,7 @@
             </svg>
             <span class="segment-text" data-i18n="themeDay">День</span>
           </button>
-          <button type="button" class="segment-btn active" id="themeNightBtn" onclick="setAppTheme('dark')" title="Ночь">
+          <button type="button" class="segment-btn active" id="themeNightBtn" onclick="setAppTheme('dark')" title="Ночь" aria-pressed="true">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
             </svg>
@@ -1079,16 +1133,16 @@
 
     <!-- Announcement Alert (if provided by 3x-ui) -->
     {{ if .announce }}
-    <div class="card" style="padding: 14px 16px; background: rgba(10, 132, 255, 0.12); border-color: rgba(10, 132, 255, 0.25); display: flex; align-items: center; gap: 10px;">
+    <div class="card announcement">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-      <div style="font-size: 14px; color: var(--sys-text);">{{ .announce }}</div>
+      <div>{{ .announce }}</div>
     </div>
     {{ end }}
 
     <!-- Hero Card: Status, Centered QR Code & Copy Actions -->
     <section class="card hero-card">
       <div class="hero-top">
-        <h1 class="hero-title" id="heroTitleText" data-i18n="heroTitle">VPN сервис</h1>
+        <h1 class="hero-title" id="heroTitleText" data-i18n="heroTitle">Подписка VPN</h1>
         <div class="badge {{ if .enabled }}badge-active{{ else }}badge-expired{{ end }}" id="statusBadge">
           <span class="status-dot {{ if .enabled }}pulse{{ end }}"></span>
           <span id="statusText" data-i18n="{{ if .enabled }}statusActive{{ else }}statusInactive{{ end }}">{{ if .enabled }}Активна{{ else }}Не активна{{ end }}</span>
@@ -1103,26 +1157,15 @@
         <div class="qr-caption" data-i18n="qrScanHint">Отсканируйте камерой или приложением для подключения</div>
       </div>
 
-      <!-- Primary Action: Copy Subscription URL -->
-      <button class="btn btn-primary" onclick="copySubscriptionUrl()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-        </svg>
-        <span data-i18n="copySubBtn">Скопировать ссылку подписки</span>
-      </button>
-
-      <!-- Prominent Secondary Action Buttons: SUB and JSON -->
-      <div class="sub-actions-grid">
-        <button type="button" class="btn btn-secondary action-pill-btn" onclick="copySubscriptionUrl()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-blue)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="copySubscriptionUrl()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
           </svg>
-          <span data-i18n="subLinkBtn">Ссылка SUB</span>
+          <span data-i18n="copySubBtn">Скопировать ссылку подписки</span>
         </button>
-
-        <a id="jsonSubLinkBtn" class="btn btn-secondary action-pill-btn" href="#" target="_blank" rel="noopener">
+        <a id="jsonSubLinkBtn" class="btn btn-secondary" href="#" target="_blank" rel="noopener">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-purple)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="16 18 22 12 16 6"/>
             <polyline points="8 6 2 12 8 18"/>
@@ -1167,7 +1210,7 @@
 
           <div>
             <div class="stat-main-val" id="usedTrafficText">{{ if .used }}{{ .used }}{{ else }}0 B{{ end }}</div>
-            <div class="stat-sub-val" id="totalTrafficText"><span data-i18n="trafficOf">из</span> {{ if .total }}{{ .total }}{{ else }}Безлимит{{ end }}</div>
+            <div class="stat-sub-val" id="totalTrafficText"><span data-i18n="trafficOf">из</span> <span id="totalTrafficValue">{{ if .total }}{{ .total }}{{ else }}Безлимит{{ end }}</span></div>
           </div>
         </div>
 
@@ -1291,7 +1334,7 @@
 
   <!-- Modal for Single Node QR Code -->
   <div class="modal-overlay" id="qrModal" onclick="closeQrModal(event)">
-    <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-sheet" role="dialog" aria-labelledby="modalServerTitle" onclick="event.stopPropagation()">
       <div class="modal-title" id="modalServerTitle">Сервер</div>
       <div class="qr-frame">
         <div id="modalQrHolder" class="qr-canvas-holder"></div>
@@ -1308,7 +1351,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div class="toast-pill" id="toastPill">
+  <div class="toast-pill" id="toastPill" role="status">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
       <polyline points="20 6 9 17 4 12"/>
     </svg>
@@ -1351,7 +1394,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     var I18N = {
       ru: {
         navTitle: "VPN сервис",
-        heroTitle: "VPN сервис",
+        heroTitle: "Подписка VPN",
         statusActive: "Активна",
         statusInactive: "Не активна",
         statusPaused: "Приостановлена",
@@ -1373,7 +1416,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         remainedDays: "Осталось дней",
         qrScanHint: "Отсканируйте камерой или приложением для подключения",
         copySubBtn: "Скопировать ссылку подписки",
-        subLinkBtn: "Ссылка SUB",
         jsonLinkBtn: "Конфиг JSON",
         copiedToast: "Ссылка скопирована в буфер обмена",
         copiedKeyToast: "Ключ сервера скопирован",
@@ -1393,7 +1435,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       },
       eu: {
         navTitle: "VPN Service",
-        heroTitle: "VPN Service",
+        heroTitle: "VPN Subscription",
         statusActive: "Active",
         statusInactive: "Inactive",
         statusPaused: "Paused",
@@ -1415,7 +1457,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         remainedDays: "Days left",
         qrScanHint: "Scan with camera or VPN client to connect",
         copySubBtn: "Copy Subscription Link",
-        subLinkBtn: "SUB Link",
         jsonLinkBtn: "JSON Config",
         copiedToast: "Subscription link copied to clipboard",
         copiedKeyToast: "Server link copied to clipboard",
@@ -1512,16 +1553,17 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
       document.documentElement.setAttribute("data-theme", theme);
       var meta = document.getElementById("metaThemeColor");
-      if (meta) meta.setAttribute("content", theme === "light" ? "#F2F2F7" : "#000000");
+      if (meta) meta.setAttribute("content", theme === "light" ? "#f0f2f7" : "#07090e");
 
       var dayBtn = document.getElementById("themeDayBtn");
       var nightBtn = document.getElementById("themeNightBtn");
-      if (theme === "light") {
-        if (dayBtn) dayBtn.classList.add("active");
-        if (nightBtn) nightBtn.classList.remove("active");
-      } else {
-        if (nightBtn) nightBtn.classList.add("active");
-        if (dayBtn) dayBtn.classList.remove("active");
+      if (dayBtn) {
+        dayBtn.classList.toggle("active", theme === "light");
+        dayBtn.setAttribute("aria-pressed", String(theme === "light"));
+      }
+      if (nightBtn) {
+        nightBtn.classList.toggle("active", theme === "dark");
+        nightBtn.setAttribute("aria-pressed", String(theme === "dark"));
       }
     }
 
@@ -1827,9 +1869,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       var usedStr = d.used || getRawText("usedTrafficText");
       if (usedStr && !isTemplateToken(usedStr)) document.getElementById("usedTrafficText").innerText = usedStr;
 
-      var totalStr = d.total || getRawText("totalTrafficText");
+      var totalStr = d.total || getRawText("totalTrafficValue");
       if (totalStr && !isTemplateToken(totalStr)) {
-        document.getElementById("totalTrafficText").innerHTML = '<span data-i18n="trafficOf">' + I18N[currentLang].trafficOf + '</span> ' + (totalStr === "0 B" || totalStr === "∞" ? I18N[currentLang].unlimited : totalStr);
+        document.getElementById("totalTrafficValue").textContent = totalStr === "0 B" || totalStr === "∞" ? I18N[currentLang].unlimited : totalStr;
       }
 
       var downStr = d.download || getRawText("downTrafficText");
@@ -1852,13 +1894,13 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         lastOnline = Date.now() - 3600000;
 
         serverLinks = [
-          "vless://4452f570-7729-4c76-9d80-584b7a245b44@nl.corepathline.com:443?alpn=http%2F1.1&encryption=none&fp=firefox&host=nl.corepathline.com&path=%2Fws&security=tls&type=ws#%F0%9F%9A%80%20VLESS-WS-Test",
-          "vless://4452f570-7729-4c76-9d80-584b7a245b44@nl.corepathline.com:443?alpn=h2%2Chttp%2F1.1&encryption=none&extra=%7B%22mode%22%3A%22stream-up%22%7D&fp=firefox&host=&mode=stream-up&path=%2Fxhttp&security=tls&type=xhttp#%E2%9A%A1%20VLESS-XHTTP-Test",
-          "trojan://gpehcjkzwnpbl7aq@nl.corepathline.com:443?alpn=h2%2Chttp%2F1.1&authority=nl.corepathline.com&fp=firefox&security=tls&serviceName=trojan-grpc&type=grpc#%F0%9F%94%92%20Trojan-gRPC-Test",
-          "vless://4452f570-7729-4c76-9d80-584b7a245b44@nl.corepathline.com:443?alpn=h2%2Chttp%2F1.1&authority=nl.corepathline.com&encryption=none&fp=firefox&security=tls&serviceName=vless-grpc&type=grpc#%E2%9A%A1%20VLESS-gRPC-Test"
+          "vless://11111111-1111-4111-8111-111111111111@demo.example.test:443?security=tls&type=ws#WebSocket",
+          "vless://11111111-1111-4111-8111-111111111111@demo.example.test:443?security=tls&type=xhttp#XHTTP",
+          "trojan://demo-password@demo.example.test:443?security=tls&type=grpc#Trojan%20gRPC",
+          "vless://11111111-1111-4111-8111-111111111111@demo.example.test:443?security=tls&type=grpc#VLESS%20gRPC"
         ];
         document.getElementById("usedTrafficText").innerText = "45.0 GB";
-        document.getElementById("totalTrafficText").innerHTML = '<span data-i18n="trafficOf">' + I18N[currentLang].trafficOf + '</span> 100 GB';
+        document.getElementById("totalTrafficValue").textContent = "100 GB";
         document.getElementById("downTrafficText").innerText = "38.6 GB";
         document.getElementById("upTrafficText").innerText = "6.4 GB";
       } else {
@@ -2137,14 +2179,17 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       for (var j = 0; j < parsed.length; j++) {
         var n = parsed[j];
         var protoUpper = n.protocol.toUpperCase();
-        var safeUrl = encodeURIComponent(n.url);
+        var safeUrl = encodeURIComponent(n.url).replace(/'/g, "%27");
+        var safeName = encodeURIComponent(n.name).replace(/'/g, "%27");
+        var nodeName = document.createElement("span");
+        nodeName.textContent = n.name;
         var iconHtml = n.emoji ? n.emoji : DEFAULT_SERVER_SVG;
 
         html += '<div class="server-item">' +
                   '<div class="server-left">' +
                     '<div class="server-flag">' + iconHtml + '</div>' +
                     '<div class="server-info">' +
-                      '<div class="server-name">' + n.name + '</div>' +
+                      '<div class="server-name">' + nodeName.innerHTML + '</div>' +
                       '<div class="server-meta">' +
                         '<span class="server-tag">' + protoUpper + '</span>' +
                       '</div>' +
@@ -2155,7 +2200,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
                       '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
                       '<span>' + dict.copyKeyBtn + '</span>' +
                     '</button>' +
-                    '<button class="server-btn" onclick="openServerModal(\'' + safeUrl + '\', \'' + encodeURIComponent(n.name) + '\')">' +
+                    '<button class="server-btn" aria-label="QR" onclick="openServerModal(\'' + safeUrl + '\', \'' + safeName + '\')">' +
                       '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>' +
                     '</button>' +
                   '</div>' +
@@ -2206,8 +2251,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       textArea.focus();
       textArea.select();
       try {
-        document.execCommand("copy");
-        showToast(message);
+        if (document.execCommand("copy")) showToast(message);
       } catch (err) {}
       document.body.removeChild(textArea);
     }
