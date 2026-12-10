@@ -2,7 +2,7 @@
 # ==============================================================================
 # 3X-UI + TELEMT + HARDENED NGINX + ADGUARD HOME (ONE-COMMAND INSTALLER)
 # Repository: https://github.com/nexuspyx/3x-ui-adh-telemt-auto-nginx
-# Generated: 19:08.22.11.2026
+# Generated: 21:28.09.12.2026
 # ==============================================================================
 
 set +x
@@ -224,14 +224,18 @@ normalize_path() {
 }
 
 reserve_path() {
-    local path candidate mode="$2" i
+    local path candidate mode="$2" exact_parent i
     path=$(printf '%s' "$1" | LC_ALL=C tr 'A-Z' 'a-z')
+    exact_parent=$(printf '%s' "${3:-}" | LC_ALL=C tr 'A-Z' 'a-z')
     case "$path" in
         /assets*|/wp-admin*|/wp-login*|/xmlrpc*|/phpmyadmin*|/pma*|/adminer*|/actuator*|/solr*|/shell*|/eval*)
             return 1 ;;
     esac
     for i in "${!paths[@]}"; do
         candidate="${paths[i]}"
+        if [[ "$candidate" == "$exact_parent" && "${path_modes[i]}" == exact ]]; then
+            continue
+        fi
         [[ "$path" != "$candidate" && "$path" != "$candidate/"* && "$candidate" != "$path/"* ]] || return 1
         [[ "$mode" != prefix || "$candidate" != "$path"* ]] || return 1
         [[ "${path_modes[i]}" != prefix || "$path" != "$candidate"* ]] || return 1
@@ -241,7 +245,10 @@ reserve_path() {
 }
 
 validate_path() {
-    local path="$1" mode="$2"
+    local path="$1" mode="$2" setting="${3:-}"
+    if [[ "$setting" == XHTTP_PATH && "$path" == *[Xx][Hh][Tt][Tt][Pp]* ]]; then
+        return 1
+    fi
     if [[ "$mode" == management ]]; then
         [[ "${path#/}" != */* ]]
     else
@@ -253,22 +260,26 @@ set_path() {
     local setting="$1" description="$2" default_path="$3" mode="$4" manual="$5" entered path
     if [[ "$manual" == 1 ]]; then
         while true; do
-            read_prompt "${C_CYAN}->${C_RESET} $description [$default_path]: " entered
-            if entered=$(trim_input "$entered") && path=$(normalize_path "${entered:-$default_path}") &&
-                validate_path "$path" "$mode"; then
-                break
+            read_prompt "${C_CYAN}->${C_RESET} $description [${default_path:-Enter — случайный}]: " entered
+            if entered=$(trim_input "$entered"); then
+                entered="${entered:-$default_path}"
+                [[ -n "$entered" ]] || entered="/$(gen_random_string 10)"
+                if path=$(normalize_path "$entered") && validate_path "$path" "$mode" "$setting"; then
+                    break
+                fi
             fi
             msg_warn "Введите свободный путь из латинских букв, цифр, дефисов и знаков подчёркивания."
+            [[ "$setting" != XHTTP_PATH ]] || msg_warn "Основной путь должен быть без имени транспорта."
         done
     else
         entered=$(trim_input "${!setting}") || fail "Ошибка кодировки параметра $setting."
         if [[ -n "$entered" || -n "$default_path" ]]; then
-            path=$(normalize_path "${entered:-$default_path}") && validate_path "$path" "$mode" ||
+            path=$(normalize_path "${entered:-$default_path}") && validate_path "$path" "$mode" "$setting" ||
                 fail "Параметр $setting задаёт недопустимый или занятый путь."
         else
             while true; do
                 path="/$(gen_random_string 10)"
-                validate_path "$path" "$mode" && break
+                validate_path "$path" "$mode" "$setting" && break
             done
         fi
     fi
@@ -536,7 +547,7 @@ if [[ "$PATH_CHOICE" == 2 ]]; then
     set_path TG_PATH "Путь для Telegram Web Proxy" "${TG_PATH:-/tg}" prefix 1
     set_path ADH_DOH_PATH "Путь для AdGuard DoH" "${ADH_DOH_PATH:-/mediagetv2}" doh 1
     set_path WS_PATH "Путь для VLESS WebSocket" "/vless-ws" exact 1
-    set_path XHTTP_PATH "Путь для VLESS XHTTP" "/vless-xhttp" prefix 1
+    set_path XHTTP_PATH "Основной путь для группы N" "" prefix 1
 else
     # Register configured paths first so generated ones can avoid collisions with them.
     TG_PATH="${TG_PATH:-${USER_TG_PATH:-/tg}}"
@@ -595,11 +606,10 @@ else
 fi
 
 [[ -n "$PANEL_PORT" ]] || set_port PANEL_PORT "панель 3X-UI" "" 0
-for setting in SUB_PORT WS_PORT CASCADE_1_PORT CASCADE_2_PORT CASCADE_3_PORT TROJAN_PORT; do
+for setting in SUB_PORT WS_PORT TROJAN_PORT; do
     printf -v "$setting" '%s' ""
     set_port "$setting" "$setting" "" 0
 done
-CASCADE_WS_PORT="$CASCADE_1_PORT"
 TG_PATH_NO_SLASH="${TG_PATH#/}"
 ADH_DOH_PATH_NO_SLASH="${ADH_DOH_PATH#/}"
 WS_PATH_NO_SLASH="${WS_PATH#/}"
@@ -608,14 +618,6 @@ TROJAN_PATH_NO_SLASH="$TROJAN_PATH"
 GRPC_PATH_NO_SLASH="$GRPC_PATH"
 
 WS_PATH_LEADING="$WS_PATH"
-CASCADE_1_SUFFIX=$(gen_random_string 5 'a-zA-Z')
-CASCADE_1_PATH="$WS_PATH_LEADING/$CASCADE_1_SUFFIX"
-CASCADE_2_SUFFIX=$(gen_random_string 5 'a-zA-Z')
-CASCADE_2_PATH="$WS_PATH_LEADING/$CASCADE_2_SUFFIX"
-CASCADE_3_SUFFIX=$(gen_random_string 5 'a-zA-Z')
-CASCADE_3_PATH="$WS_PATH_LEADING/$CASCADE_3_SUFFIX"
-CASCADE_SUFFIX="$CASCADE_1_SUFFIX"
-CASCADE_WS_PATH_LEADING="$CASCADE_1_PATH"
 XHTTP_PATH_LEADING="$XHTTP_PATH"
 TROJAN_PATH_LEADING="/$TROJAN_PATH"
 GRPC_PATH_LEADING="/$GRPC_PATH"
@@ -705,6 +707,7 @@ nginx/stream.conf.template
 nginx/telemt-decoy.conf.template
 nginx/telemt-panel.conf.template
 nginx/vhost.conf.template
+nginx/vless-profiles.sh
 server-manager/server_manager.py
 server-manager/server-mgr
 server-manager/server-manager.service
@@ -713,6 +716,13 @@ PROJECT_ASSETS
 if grep -q '__PANEL_' "$WORKDIR/assets/nginx/vhost.conf.template"; then
     fail "Требуется шаблон Nginx без маршрутов к панели 3X-UI."
 fi
+bash -n "$WORKDIR/assets/nginx/vless-profiles.sh" || fail "Синтаксическая ошибка генератора входов VLESS."
+# shellcheck source=assets/nginx/vless-profiles.sh
+source "$WORKDIR/assets/nginx/vless-profiles.sh"
+prepare_additional_vless_profiles || fail "Не удалось подготовить дополнительные входы VLESS."
+ADDITIONAL_VLESS_SQL=$(render_additional_vless_sql) || fail "Не удалось сгенерировать записи 3x-ui."
+render_additional_vless_locations "$WORKDIR/assets/nginx/vhost.conf.template" > "$WORKDIR/additional-vless-locations.conf" ||
+    fail "Не удалось сгенерировать маршруты Nginx для дополнительных входов."
 bash -n "$WORKDIR/assets/install/releases.sh" || fail "Синтаксическая ошибка в подготовке релизов."
 source "$WORKDIR/assets/install/releases.sh"
 XUI_TAG=""
@@ -1087,64 +1097,10 @@ VALUES (
     '{"enabled": true, "destOverride": ["http", "tls", "quic"]}'
 );
 
--- 2.1. VLESS WebSocket Duplicate (Cascade-to-N-1, disabled by default)
-INSERT INTO inbounds (user_id, up, down, total, remark, enable, expiry_time, listen, port, protocol, settings, stream_settings, tag, sniffing)
-VALUES (
-    '1', '0', '0', '0', '⛓️ Cascade-to-N-1', '0', '0', '127.0.0.1', '${CASCADE_1_PORT}', 'vless',
-    '{"clients": [], "decryption": "none", "fallbacks": []}',
-    '{
-      "network": "ws",
-      "security": "none",
-      "wsSettings": {
-        "acceptProxyProtocol": false,
-        "path": "${CASCADE_1_PATH}",
-        "host": "${DOMAIN}"
-      }
-    }',
-    'in-${CASCADE_1_PORT}-tcp',
-    '{"enabled": true, "destOverride": ["http", "tls", "quic"]}'
-);
-
--- 2.2. VLESS WebSocket Duplicate (Cascade-to-N-2, disabled by default)
-INSERT INTO inbounds (user_id, up, down, total, remark, enable, expiry_time, listen, port, protocol, settings, stream_settings, tag, sniffing)
-VALUES (
-    '1', '0', '0', '0', '⛓️ Cascade-to-N-2', '0', '0', '127.0.0.1', '${CASCADE_2_PORT}', 'vless',
-    '{"clients": [], "decryption": "none", "fallbacks": []}',
-    '{
-      "network": "ws",
-      "security": "none",
-      "wsSettings": {
-        "acceptProxyProtocol": false,
-        "path": "${CASCADE_2_PATH}",
-        "host": "${DOMAIN}"
-      }
-    }',
-    'in-${CASCADE_2_PORT}-tcp',
-    '{"enabled": true, "destOverride": ["http", "tls", "quic"]}'
-);
-
--- 2.3. VLESS WebSocket Duplicate (Cascade-to-N-3, disabled by default)
-INSERT INTO inbounds (user_id, up, down, total, remark, enable, expiry_time, listen, port, protocol, settings, stream_settings, tag, sniffing)
-VALUES (
-    '1', '0', '0', '0', '⛓️ Cascade-to-N-3', '0', '0', '127.0.0.1', '${CASCADE_3_PORT}', 'vless',
-    '{"clients": [], "decryption": "none", "fallbacks": []}',
-    '{
-      "network": "ws",
-      "security": "none",
-      "wsSettings": {
-        "acceptProxyProtocol": false,
-        "path": "${CASCADE_3_PATH}",
-        "host": "${DOMAIN}"
-      }
-    }',
-    'in-${CASCADE_3_PORT}-tcp',
-    '{"enabled": true, "destOverride": ["http", "tls", "quic"]}'
-);
-
 -- 3. VLESS XHTTP (Unix Domain Socket)
 INSERT INTO inbounds (user_id, up, down, total, remark, enable, expiry_time, listen, port, protocol, settings, stream_settings, tag, sniffing)
 VALUES (
-    '1', '0', '0', '0', '⚡ VLESS-XHTTP', '1', '0', '/dev/shm/uds2023.sock,0666', '0', 'vless',
+    '1', '0', '0', '0', 'VLESS — основной', '1', '0', '/dev/shm/uds2023.sock,0666', '0', 'vless',
     '{"clients": [], "decryption": "none", "fallbacks": []}',
     '{
       "network": "xhttp",
@@ -1235,13 +1191,11 @@ INSERT INTO hosts (inbound_id, group_id, sort_order, remark, address, port, secu
 VALUES
     ((SELECT id FROM inbounds WHERE tag='in-8443-tcp'), '$(openssl rand -hex 8)', 0, 'reality', '${DOMAIN}', 443, 'same', '', '[]'),
     ((SELECT id FROM inbounds WHERE tag='in-${WS_PORT}-tcp'), '$(openssl rand -hex 8)', 0, 'ws', '${DOMAIN}', 443, 'tls', 'firefox', '["http/1.1"]'),
-    ((SELECT id FROM inbounds WHERE tag='in-${CASCADE_1_PORT}-tcp'), '$(openssl rand -hex 8)', 0, 'cascade-to-n-1', '${DOMAIN}', 443, 'tls', 'firefox', '["http/1.1"]'),
-    ((SELECT id FROM inbounds WHERE tag='in-${CASCADE_2_PORT}-tcp'), '$(openssl rand -hex 8)', 0, 'cascade-to-n-2', '${DOMAIN}', 443, 'tls', 'firefox', '["http/1.1"]'),
-    ((SELECT id FROM inbounds WHERE tag='in-${CASCADE_3_PORT}-tcp'), '$(openssl rand -hex 8)', 0, 'cascade-to-n-3', '${DOMAIN}', 443, 'tls', 'firefox', '["http/1.1"]'),
-    ((SELECT id FROM inbounds WHERE tag='inbound-/dev/shm/uds2023.sock,0666:0|'), '$(openssl rand -hex 8)', 0, 'xhttp', '${DOMAIN}', 443, 'tls', 'firefox', '["h2","http/1.1"]'),
+    ((SELECT id FROM inbounds WHERE tag='inbound-/dev/shm/uds2023.sock,0666:0|'), '$(openssl rand -hex 8)', 0, 'VLESS — основной', '${DOMAIN}', 443, 'tls', 'firefox', '["h2","http/1.1"]'),
     ((SELECT id FROM inbounds WHERE tag='inbound-${TROJAN_PORT}'), '$(openssl rand -hex 8)', 0, 'trojan', '${DOMAIN}', 443, 'tls', 'firefox', '["h2","http/1.1"]'),
     ((SELECT id FROM inbounds WHERE tag='inbound-${GRPC_PORT}'), '$(openssl rand -hex 8)', 0, 'vless-grpc', '${DOMAIN}', 443, 'tls', 'firefox', '["h2","http/1.1"]'),
     ((SELECT id FROM inbounds WHERE tag='inbound-443-udp'), '$(openssl rand -hex 8)', 0, 'hysteria2', '${DOMAIN}', 443, 'same', '', '[]');
+${ADDITIONAL_VLESS_SQL}
 COMMIT;
 EOF
 
@@ -1265,7 +1219,7 @@ if ! systemctl is-active --quiet x-ui; then
     sleep 2
 fi
 systemctl is-active --quiet x-ui || { msg_err "Служба 3X-UI (x-ui) не запустилась после обновления базы данных. Проверьте: journalctl -u x-ui -n 30"; exit 1; }
-msg_ok "Все 7 inbounds, оба типа подписок и параметры 3X-UI записаны в базу данных и запущены."
+msg_ok "Входы, оба типа подписок и параметры 3X-UI записаны. Дополнительные входы выключены."
 
 # ─────────────────────────────────────────────────────────────────────────────
 # [6] TELEMT & TELEMT-PANEL SETUP (TELEGRAM PROXY)
@@ -1523,14 +1477,8 @@ sed -e "s|__DOMAIN__|${DOMAIN}|g" \
     -e "s|__ADH_DOH_PORT__|${ADH_DOH_PORT}|g" \
     -e "s|__WS_PATH__|${WS_PATH_LEADING}|g" \
     -e "s|__WS_PORT__|${WS_PORT}|g" \
-    -e "s|__CASCADE_WS_PATH__|${CASCADE_1_PATH}|g" \
-    -e "s|__CASCADE_WS_PORT__|${CASCADE_1_PORT}|g" \
-    -e "s|__CASCADE_1_PATH__|${CASCADE_1_PATH}|g" \
-    -e "s|__CASCADE_1_PORT__|${CASCADE_1_PORT}|g" \
-    -e "s|__CASCADE_2_PATH__|${CASCADE_2_PATH}|g" \
-    -e "s|__CASCADE_2_PORT__|${CASCADE_2_PORT}|g" \
-    -e "s|__CASCADE_3_PATH__|${CASCADE_3_PATH}|g" \
-    -e "s|__CASCADE_3_PORT__|${CASCADE_3_PORT}|g" \
+    -e '/^    # __ADDITIONAL_VLESS_LOCATIONS__$/r '"$WORKDIR/additional-vless-locations.conf" \
+    -e '/^    # __ADDITIONAL_VLESS_LOCATIONS__$/d' \
     -e "s|__XHTTP_PATH__|${XHTTP_PATH_LEADING}|g" \
     -e "s|__TROJAN_PATH__|${TROJAN_PATH_LEADING}|g" \
     -e "s|__TROJAN_PORT__|${TROJAN_PORT}|g" \
@@ -1753,10 +1701,8 @@ cat << EOF > /root/server_credentials.txt
 [5] СПИСОК РАЗВЕРНУТЫХ INBOUNDS В XRAY:
     • Reality TCP:     порт 8443 (fallback -> 9443 xver:1)
     • VLESS WS:        порт ${WS_PORT}, путь ${WS_PATH}
-    • Cascade-to-N-1:  порт ${CASCADE_1_PORT}, путь ${CASCADE_1_PATH} (выключен)
-    • Cascade-to-N-2:  порт ${CASCADE_2_PORT}, путь ${CASCADE_2_PATH} (выключен)
-    • Cascade-to-N-3:  порт ${CASCADE_3_PORT}, путь ${CASCADE_3_PATH} (выключен)
-    • VLESS XHTTP:     UDS /dev/shm/uds2023.sock, путь ${XHTTP_PATH}
+    • Cascade:         6 выключенных входов
+    • XHTTP N1–N3:     3 выключенных входа
     • Trojan gRPC:     порт ${TROJAN_PORT}, путь ${TROJAN_PATH}
     • VLESS gRPC:      порт ${GRPC_PORT}, serviceName ${GRPC_PATH}
     • Hysteria 2:      порт 443/UDP (TLS Cloudflare)

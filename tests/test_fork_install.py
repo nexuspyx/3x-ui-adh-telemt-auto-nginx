@@ -10,6 +10,7 @@ import unittest
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "install.sh"
+PROFILE_HELPER = SCRIPT.parent / "assets/nginx/vless-profiles.sh"
 TOKEN = "local_fixture_" + "x" * 26
 SUCCESS = {"success": True, "errors": [], "messages": []}
 
@@ -30,6 +31,7 @@ def run_wizard(answers="", **overrides):
             "PATH": os.environ["PATH"],
             "HOME": fixture,
             "LC_ALL": "C",
+            "TEST_PROFILE_HELPER": str(PROFILE_HELPER),
             "DOMAIN": "sub.example.com",
             "CF_TOKEN": TOKEN,
             "PATH_CHOICE": "1",
@@ -76,8 +78,13 @@ curl() {
 }
 '''
         done = r'''
-printf '\nREADY|%s|%s|%s|%s|%s|%s\n' "$DOMAIN" "$PANEL_PORT" "$MGMT_PORT" "$PANEL_PATH" "$SUB_PATH" "$CASCADE_SUFFIX"
-printf 'PORTS|%s\n' "$PANEL_PORT $MGMT_PORT $SUB_PORT $WS_PORT $CASCADE_WS_PORT $TROJAN_PORT"
+source "$TEST_PROFILE_HELPER"
+prepare_additional_vless_profiles
+printf '\nREADY|%s|%s|%s|%s|%s|%s|%s\n' "$DOMAIN" "$PANEL_PORT" "$MGMT_PORT" "$PANEL_PATH" "$SUB_PATH" "$WS_PATH" "$XHTTP_PATH"
+printf 'PORTS|%s\n' "$PANEL_PORT $MGMT_PORT $SUB_PORT $WS_PORT $TROJAN_PORT ${VLESS_EXTRA_PORTS[*]}"
+for index in "${!VLESS_EXTRA_NAMES[@]}"; do
+    printf 'PROFILE|%s|%s|%s\n' "${VLESS_EXTRA_NAMES[index]}" "${VLESS_EXTRA_TRANSPORTS[index]}" "${VLESS_EXTRA_PATHS[index]}"
+done
 for length in 4 6 8 10 14 16; do
     for (( sample=0; sample<8; sample++ )); do
         value=$(gen_random_string "$length")
@@ -108,18 +115,39 @@ class ForkInstallerTest(unittest.TestCase):
         self.assertNotIn("READY|", result.stdout)
         self.assertIn(message, result.stdout + result.stderr)
 
+    def assert_profile_paths(self, result, ws_base, xhttp_base):
+        profiles = re.findall(r"^PROFILE\|([^|]+)\|([^|]+)\|([^\n]+)$", result.stdout, re.M)
+        ws = [path for _, transport, path in profiles if transport == "ws"]
+        xhttp = [(name, path) for name, transport, path in profiles if transport == "xhttp"]
+        self.assertEqual(len(profiles), 9)
+        self.assertEqual(len(ws), 6)
+        for path in ws:
+            self.assertRegex(path, rf"^{re.escape(ws_base)}/[A-Za-z]{{5}}$")
+        self.assertEqual([name for name, _ in xhttp], ["XHTTP N1", "XHTTP N2", "XHTTP N3"])
+        for _, path in xhttp:
+            prefix = path.split("/")[1]
+            self.assertEqual(path, f"/{prefix}{xhttp_base}")
+            self.assertRegex(prefix, r"^[A-Za-z]{12}$")
+            self.assertEqual(len(set(prefix.lower())), 12)
+            self.assertFalse(prefix.islower() or prefix.isupper())
+        self.assertEqual(len({path.lower() for _, _, path in profiles}), 9)
+
     def test_automatic_prefix_reaches_installation_with_exact_random_lengths(self):
         for _ in range(3):
             result = run_wizard()
-            self.assertRegex(self.ready(result)[-1], r"^[A-Za-z]{5}$")
+            ws, xhttp = self.ready(result)[-2:]
+            self.assertRegex(xhttp, r"^/[A-Za-z0-9]{10}$")
+            self.assert_profile_paths(result, ws, xhttp)
             ports = re.search(r"^PORTS\|(.+)$", result.stdout, re.M).group(1).split()
+            self.assertEqual(len(ports), 14)
             self.assertEqual(len(ports), len(set(ports)))
             self.assertTrue(all(port not in {"18080", "18082", "43935"} for port in ports))
 
     def test_manual_retries_menu_and_defaults_on_enter(self):
-        result = run_wizard("3\n2\n" + "\n" * 8 + "2\n" + "\n" * 4,
+        result = run_wizard("3\n2\n" + "\n" * 7 + "/xHtTp-slug\n/Base9-fixture/scope\n" + "2\n" + "\n" * 4,
                             PATH_CHOICE="", MGMT_CHOICE="")
         self.assertEqual(self.ready(result)[1:5], ["2053", "54892", "/xui/", "/sub/"])
+        self.assert_profile_paths(result, "/vless-ws", "/Base9-fixture/scope")
         self.assertIn("1 или 2", result.stdout)
 
     def test_console_summary_hides_panel_port_and_path(self):
