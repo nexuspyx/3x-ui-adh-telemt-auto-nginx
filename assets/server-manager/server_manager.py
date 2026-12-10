@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Build Timestamp: 19:28.10.12.2026
+# Build Timestamp: 19:44.10.12.2026
 """
 ==============================================================================
 «КОНФИГУРИРОВАНИЕ СЕРВЕРА» (SERVER CONFIGURATION MANAGER)
@@ -937,6 +937,220 @@ FAVICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 
 FAVICON_DATA_URI = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230A84FF'/%3E%3Cstop offset='100%25' stop-color='%230055D4'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FFFFFF'/%3E%3Cstop offset='100%25' stop-color='%23CFE4FF'/%3E%3C/linearGradient%3E%3Cfilter id='g' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.5' result='u'/%3E%3CfeComposite in='SourceGraphic' in2='u' operator='over'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23b)'/%3E%3Cpath d='M32 12 L46 17 C46 30 39 44 32 50 C25 44 18 30 18 17 Z' fill='rgba(255,255,255,0.15)' stroke='url(%23s)' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='29' r='4' fill='%2330D158' filter='url(%23g)'/%3E%3Cpath d='M26 37 L38 37' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M28 41 L36 41' stroke='rgba(255,255,255,0.7)' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
 
+MANAGER_THEME_CSS = r"""
+    :root {
+      color-scheme: dark;
+      --canvas: #07090e;
+      --ambient-blue: rgba(31, 123, 194, 0.21);
+      --ambient-violet: rgba(110, 67, 186, 0.20);
+      --card-bg: rgba(20, 25, 37, 0.78);
+      --card-elevated: rgba(24, 30, 45, 0.97);
+      --card-border: rgba(222, 231, 254, 0.18);
+      --surface-highlight: rgba(255, 255, 255, 0.12);
+      --surface-shadow: rgba(0, 0, 0, 0.42);
+      --input-bg: rgba(255, 255, 255, 0.07);
+      --input-focus: rgba(255, 255, 255, 0.11);
+      --text-main: #f5f5f7;
+      --text-secondary: #a6b3c9;
+      --val-mono-color: #e0e9fa;
+      --accent-blue: #0071e3;
+      --accent-cyan: #96d9ff;
+      --focus-color: #93c9ff;
+      --accent-green: #80d5a5;
+      --accent-red: #ffa9ad;
+      --danger-bg: #a7353d;
+      --primary: linear-gradient(180deg, #176cd6, #1254ae);
+      --primary-hover: linear-gradient(180deg, #1a70db, #155fbe);
+      --primary-border: rgba(196, 224, 255, 0.46);
+      --primary-shadow: 0 6px 16px -4px rgba(0, 113, 227, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.23);
+      --drawer-bg: rgba(10, 15, 25, 0.32);
+      --btn-sec-bg: rgba(234, 241, 255, 0.07);
+      --btn-sec-border: rgba(201, 218, 243, 0.26);
+      --btn-sec-hover: rgba(211, 227, 255, 0.13);
+      --radius-large: 24px;
+      --radius-medium: 16px;
+      --radius-small: 12px;
+      --touch-target-min: 44px;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html.theme-light {
+      color-scheme: light;
+      --canvas: #f0f2f7;
+      --ambient-blue: rgba(38, 129, 219, 0.15);
+      --ambient-violet: rgba(124, 81, 203, 0.14);
+      --card-bg: rgba(255, 255, 255, 0.72);
+      --card-elevated: #f8faff;
+      --card-border: rgba(35, 54, 91, 0.14);
+      --surface-highlight: rgba(255, 255, 255, 0.92);
+      --surface-shadow: rgba(45, 59, 100, 0.16);
+      --input-bg: rgba(36, 61, 110, 0.05);
+      --input-focus: rgba(255, 255, 255, 0.87);
+      --text-main: #1d2434;
+      --text-secondary: #505e75;
+      --val-mono-color: #34425d;
+      --accent-cyan: #17588c;
+      --focus-color: #2464c6;
+      --accent-green: #22653e;
+      --accent-red: #a33442;
+      --drawer-bg: rgba(57, 82, 124, 0.06);
+      --btn-sec-bg: rgba(36, 61, 110, 0.06);
+      --btn-sec-border: rgba(40, 67, 115, 0.31);
+      --btn-sec-hover: rgba(40, 67, 115, 0.11);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html { background-color: var(--canvas); }
+
+    body {
+      isolation: isolate;
+      margin: 0;
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      pointer-events: none;
+      content: "";
+      background:
+        radial-gradient(ellipse at 58% -15%, var(--ambient-blue), transparent 63%),
+        radial-gradient(ellipse at 10% 110%, var(--ambient-violet), transparent 67%),
+        var(--canvas);
+    }
+
+    button, input { font-family: inherit; }
+
+    button:focus-visible, input:focus-visible, a:focus-visible, [role="button"]:focus-visible {
+      outline: 2px solid var(--focus-color);
+      outline-offset: 3px;
+    }
+
+    .glass-surface {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-large);
+      box-shadow: inset 0 1px 0 var(--surface-highlight), 0 12px 30px -16px var(--surface-shadow);
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-small);
+      background: linear-gradient(145deg, var(--ambient-blue), var(--ambient-violet)), var(--btn-sec-bg);
+      box-shadow: inset 0 1px 0 var(--surface-highlight);
+    }
+
+    .brand-mark img { width: 28px; height: 28px; }
+
+    .window-bar {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 40px;
+      padding: 8px 60px;
+      border-bottom: 1px solid var(--card-border);
+      background: var(--btn-sec-bg);
+      color: var(--text-secondary);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .window-lights {
+      position: absolute;
+      inset-inline-start: 16px;
+      display: flex;
+      gap: 5px;
+      pointer-events: none;
+    }
+
+    .window-lights span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #fa6467;
+    }
+
+    .window-lights span:nth-child(2) { background: #fbc258; }
+    .window-lights span:nth-child(3) { background: #55cb72; }
+
+    .primary-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: var(--touch-target-min);
+      min-width: var(--touch-target-min);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-small);
+      color: #fff;
+      background: var(--primary);
+      box-shadow: var(--primary-shadow);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+      text-decoration: none;
+      transition: transform 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out);
+      cursor: pointer;
+    }
+
+    .primary-action:hover:not(:disabled) { background: var(--primary-hover); }
+    .primary-action:active:not(:disabled) { transform: scale(0.98); }
+
+    .session-shell {
+      display: grid;
+      min-height: 80vh;
+      min-height: 80dvh;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .session-card {
+      width: min(100%, 448px);
+      padding: clamp(20px, 6vw, 36px);
+      overflow-wrap: anywhere;
+      text-align: center;
+    }
+
+    .session-card .brand-mark { margin: 0 auto 16px; }
+    .session-card h1 { margin: 0 0 8px; font-size: 22px; }
+    .session-card p { margin: 0; color: var(--text-secondary); font-size: 14px; }
+
+    .session-command {
+      display: block;
+      margin: 16px 0;
+      padding: 12px;
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-small);
+      color: var(--accent-cyan);
+      background: var(--input-bg);
+      font: 13px ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+"""
+
+MANAGER_THEME_INIT = """  <script>
+    try {
+      document.documentElement.classList.toggle('theme-light', localStorage.getItem('mgmt_theme') === 'light');
+    } catch {}
+  </script>"""
+
 HTML_PAGE = r"""<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -946,73 +1160,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230A84FF'/%3E%3Cstop offset='100%25' stop-color='%230055D4'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FFFFFF'/%3E%3Cstop offset='100%25' stop-color='%23CFE4FF'/%3E%3C/linearGradient%3E%3Cfilter id='g' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.5' result='u'/%3E%3CfeComposite in='SourceGraphic' in2='u' operator='over'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23b)'/%3E%3Cpath d='M32 12 L46 17 C46 30 39 44 32 50 C25 44 18 30 18 17 Z' fill='rgba(255,255,255,0.15)' stroke='url(%23s)' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='29' r='4' fill='%2330D158' filter='url(%23g)'/%3E%3Cpath d='M26 37 L38 37' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M28 41 L36 41' stroke='rgba(255,255,255,0.7)' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230A84FF'/%3E%3Cstop offset='100%25' stop-color='%230055D4'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FFFFFF'/%3E%3Cstop offset='100%25' stop-color='%23CFE4FF'/%3E%3C/linearGradient%3E%3Cfilter id='g' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.5' result='u'/%3E%3CfeComposite in='SourceGraphic' in2='u' operator='over'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23b)'/%3E%3Cpath d='M32 12 L46 17 C46 30 39 44 32 50 C25 44 18 30 18 17 Z' fill='rgba(255,255,255,0.15)' stroke='url(%23s)' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='29' r='4' fill='%2330D158' filter='url(%23g)'/%3E%3Cpath d='M26 37 L38 37' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M28 41 L36 41' stroke='rgba(255,255,255,0.7)' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
   <style>
-    :root {
-      color-scheme: dark;
-      --bg-color: #101318;
-      --card-bg: #181D25;
-      --card-border: #2C3441;
-      --input-bg: #11161E;
-      --text-main: #F1F4F8;
-      --text-secondary: #ADB7C6;
-      --accent-blue: #2764CA;
-      --accent-blue-hover: #2358B0;
-      --focus-color: #8BB9FD;
-      --accent-green: #82CEA7;
-      --accent-red: #FF9D9F;
-      --danger-bg: #A7353D;
-      --radius-large: 14px;
-      --radius-medium: 10px;
-      --radius-small: 8px;
-      --touch-target-min: 44px;
-      --drawer-bg: #141922;
-      --btn-sec-bg: #222A36;
-      --btn-sec-border: #414C5C;
-      --btn-sec-hover: #2B3543;
-      --val-mono-color: #DCE4EF;
-    }
-
-    @media (prefers-color-scheme: light) {
-      :root:not(.theme-dark) {
-        color-scheme: light;
-        --bg-color: #F3F5F8;
-        --card-bg: #FFF;
-        --card-border: #DCE2E9;
-        --input-bg: #FFF;
-        --text-main: #17202D;
-        --text-secondary: #556275;
-        --focus-color: #2464C6;
-        --accent-green: #246741;
-        --accent-red: #9C3037;
-        --drawer-bg: #F5F7FA;
-        --btn-sec-bg: #EDF1F6;
-        --btn-sec-border: #8B98AA;
-        --btn-sec-hover: #E4EAF2;
-        --val-mono-color: #344156;
-      }
-    }
-
-    html.theme-light {
-      color-scheme: light;
-      --bg-color: #F3F5F8;
-      --card-bg: #FFF;
-      --card-border: #DCE2E9;
-      --input-bg: #FFF;
-      --text-main: #17202D;
-      --text-secondary: #556275;
-      --focus-color: #2464C6;
-      --accent-green: #246741;
-      --accent-red: #9C3037;
-      --drawer-bg: #F5F7FA;
-      --btn-sec-bg: #EDF1F6;
-      --btn-sec-border: #8B98AA;
-      --btn-sec-hover: #E4EAF2;
-      --val-mono-color: #344156;
-    }
-
-    button:focus-visible, input:focus-visible, .service-row-main:focus-visible {
-      outline: 2px solid var(--focus-color);
-      outline-offset: 2px;
-    }
+__THEME_CSS__
 
     .service-row-main:focus-visible { outline-offset: -3px; }
 
@@ -1025,10 +1173,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
 
     body {
-      background-color: var(--bg-color);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
       min-height: 100vh;
+      min-height: 100dvh;
       padding-top: max(20px, env(safe-area-inset-top));
       padding-bottom: max(30px, env(safe-area-inset-bottom));
       padding-left: max(16px, env(safe-area-inset-left));
@@ -1037,14 +1183,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
 
     .container {
-      max-width: 960px;
+      max-width: 1080px;
       margin: 0 auto;
     }
 
     /* === TOP NAVIGATION BAR === */
     .nav-bar {
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--card-border);
       margin-bottom: 24px;
     }
 
@@ -1060,6 +1204,13 @@ HTML_PAGE = r"""<!DOCTYPE html>
       gap: 12px;
     }
 
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
     .brand-title {
       font-size: clamp(22px, 4vw, 30px);
       font-weight: 700;
@@ -1068,13 +1219,31 @@ HTML_PAGE = r"""<!DOCTYPE html>
       overflow-wrap: anywhere;
     }
 
-    /* Resource usage widget (CPU, RAM, SSD) */
+    .overview {
+      padding: clamp(14px, 3vw, 24px);
+      margin-bottom: 24px;
+      -webkit-backdrop-filter: blur(16px) saturate(135%);
+      backdrop-filter: blur(16px) saturate(135%);
+    }
+
+    .overview-heading {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .overview-heading .section-title {
+      margin: 0;
+      font-size: clamp(17px, 3vw, 21px);
+    }
+
+    /* Ресурсы сервера */
     .metrics-group {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
-      max-width: 395px;
-      margin-top: 16px;
     }
 
     .metric-pill {
@@ -1085,6 +1254,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
       font-size: 13px;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
+      padding: 8px;
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-small);
+      background: var(--input-bg);
     }
 
     .metric-label {
@@ -1106,14 +1279,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
       height: 100%;
       border-radius: 4px;
       transition: width 0.4s ease;
-      background: var(--text-secondary);
+      background: var(--accent-cyan);
     }
 
     .btn-theme-toggle, .btn-settings, .btn-logout {
       min-width: var(--touch-target-min);
       min-height: var(--touch-target-min);
       border-radius: var(--radius-small);
-      background: transparent;
+      background: var(--btn-sec-bg);
       border: 1px solid var(--card-border);
       color: var(--text-main);
       display: inline-flex;
@@ -1146,7 +1319,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
 
     .status-card {
-      background: var(--card-bg);
+      min-width: 0;
+      background: var(--btn-sec-bg);
       border: 1px solid var(--card-border);
       border-radius: var(--radius-medium);
       padding: 12px;
@@ -1174,6 +1348,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
     .status-dot.active {
       background: var(--accent-green);
+      box-shadow: 0 0 10px -2px var(--accent-green);
     }
 
     .status-dot.inactive {
@@ -1201,6 +1376,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .status-name {
       font-size: 15px;
       font-weight: 600;
+      overflow-wrap: anywhere;
     }
 
     .status-state {
@@ -1212,7 +1388,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .stack-actions {
       display: flex;
       gap: 8px;
-      margin-bottom: 24px;
       flex-wrap: wrap;
     }
 
@@ -1222,15 +1397,17 @@ HTML_PAGE = r"""<!DOCTYPE html>
       gap: 8px;
       min-height: var(--touch-target-min);
       padding: 8px 12px;
-      background: transparent;
+      background: var(--btn-sec-bg);
       border: 1px solid var(--card-border);
-      border-radius: var(--radius-medium);
+      border-radius: var(--radius-small);
       color: var(--text-main);
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       transition: background-color 0.2s ease;
     }
+
+    .btn-action svg { flex: 0 0 auto; }
 
     .btn-action:hover {
       background: var(--btn-sec-hover);
@@ -1258,12 +1435,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       font-weight: 600;
     }
 
-    .inset-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-large);
-      overflow: hidden;
-    }
+    .inset-card { overflow: hidden; }
 
     .service-row-item {
       border-bottom: 1px solid var(--card-border);
@@ -1306,8 +1478,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
       width: 34px;
       height: 34px;
       border-radius: var(--radius-small);
-      background: var(--btn-sec-bg);
-      color: var(--text-secondary);
+      background: linear-gradient(145deg, var(--ambient-blue), var(--ambient-violet)), var(--btn-sec-bg);
+      border: 1px solid var(--card-border);
+      color: var(--accent-cyan);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1442,8 +1615,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .btn-apply-inline {
       min-height: var(--touch-target-min);
       padding: 8px 20px;
-      background: var(--accent-blue);
-      border: none;
+      background: var(--primary);
+      border: 1px solid var(--primary-border);
+      box-shadow: var(--primary-shadow);
       border-radius: var(--radius-small);
       color: #FFF;
       font-size: 13px;
@@ -1457,7 +1631,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
 
     .btn-apply-inline:hover {
-      background: var(--accent-blue-hover);
+      background: var(--primary-hover);
     }
 
     .btn-apply-inline:active {
@@ -1497,6 +1671,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
 
     .apple-input:focus {
+      background: var(--input-focus);
       border-color: var(--focus-color);
     }
 
@@ -1522,12 +1697,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
 
     /* === LINKS SUMMARY SECTION === */
-    .links-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-large);
-      padding: 0 18px;
-    }
+    .links-card { padding: 0 clamp(14px, 3vw, 24px); }
 
     .link-item {
       display: flex;
@@ -1538,6 +1708,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
       gap: 12px;
       flex-wrap: wrap;
     }
+
+    .panel-link-row { flex-wrap: nowrap; }
+    .panel-link-row .link-info { flex: 1 1 auto; }
+    .panel-link-row .link-name { margin-bottom: 0; overflow-wrap: anywhere; }
+    .panel-link { flex: 0 0 auto; padding: 8px 16px; }
 
     .link-item:last-child {
       border-bottom: none;
@@ -1621,7 +1796,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
 
     .modal-card {
-      background: var(--card-bg);
+      background: var(--card-elevated);
       border: 1px solid var(--card-border);
       border-radius: var(--radius-large);
       max-width: 460px;
@@ -1631,7 +1806,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       overscroll-behavior: contain;
       overflow-wrap: anywhere;
       padding: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--card-border);
+      box-shadow: inset 0 1px 0 var(--surface-highlight), 0 24px 60px var(--surface-shadow);
       transform: scale(0.96) translateY(8px);
       transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
     }
@@ -1718,8 +1893,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .btn-confirm {
       min-height: 44px;
       padding: 10px 20px;
-      background: var(--accent-blue);
-      border: none;
+      background: var(--primary);
+      border: 1px solid var(--primary-border);
+      box-shadow: var(--primary-shadow);
       border-radius: var(--radius-medium);
       color: #FFF;
       font-size: 14px;
@@ -1732,7 +1908,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       transition: all 0.2s;
     }
     .btn-confirm:hover {
-      background: var(--accent-blue-hover);
+      background: var(--primary-hover);
     }
     .btn-confirm:active {
       transform: scale(0.98);
@@ -1792,18 +1968,18 @@ HTML_PAGE = r"""<!DOCTYPE html>
       bottom: max(30px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%) translateY(100px);
-      background: rgba(44, 44, 46, 0.95);
+      background: var(--card-elevated);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: #FFF;
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
       padding: 12px 24px;
       width: max-content;
       max-width: calc(100% - 32px);
       border-radius: var(--radius-medium);
       font-size: 14px;
       font-weight: 600;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 10px 30px var(--surface-shadow);
       z-index: 1000;
       opacity: 0;
       pointer-events: none;
@@ -1817,9 +1993,16 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
 
     @media (max-width: 600px) {
-      .brand-title { flex-basis: 100%; }
+      .brand-lockup { flex-basis: 100%; }
+      .nav-bar { margin-bottom: 16px; }
       .nav-actions { gap: 6px; }
       .nav-actions > button, .stack-actions > button { padding-inline: 8px; font-size: 13px; }
+      .overview-heading { grid-template-columns: 1fr; gap: 10px; }
+      .metrics-group { gap: 6px; }
+      .metric-pill { gap: 4px; padding: 6px; }
+      .stack-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stack-actions > button { min-width: 0; text-align: left; }
+      .panel-link { padding-inline: 12px; }
       .status-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .status-card { padding: 10px; }
       .status-left { gap: 7px; }
@@ -1843,23 +2026,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
       .links-card { padding: 0 12px; }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-      }
-    }
   </style>
-  <script>
-    (function() {
-      const saved = localStorage.getItem('mgmt_theme');
-      if (saved === 'light') {
-        document.documentElement.classList.add('theme-light');
-      } else if (saved === 'dark') {
-        document.documentElement.classList.add('theme-dark');
-      }
-    })();
-  </script>
+__THEME_INIT__
 </head>
 <body>
   <div class="container">
@@ -1867,7 +2035,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <!-- TOP NAVIGATION BAR -->
     <header class="nav-bar">
       <div class="nav-top-row">
-        <h1 class="brand-title">Конфигурирование сервера</h1>
+        <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true"><img src="__BRAND_ICON__" width="28" height="28" alt=""></span>
+          <h1 class="brand-title">Конфигурирование сервера</h1>
+        </div>
         <div class="nav-actions">
           <button class="btn-theme-toggle" onclick="toggleTheme()" aria-label="Светлая / Тёмная тема" title="Переключить тему">
             <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
@@ -1883,103 +2054,105 @@ HTML_PAGE = r"""<!DOCTYPE html>
           </button>
         </div>
       </div>
-
-      <!-- CPU / RAM / SSD RESOURCE WIDGET -->
-      <div class="metrics-group">
-        <div class="metric-pill">
-          <span class="metric-label">CPU</span>
-          <span id="metric-cpu-val">0%</span>
-          <div class="metric-bar-wrap"><div id="metric-cpu-bar" class="metric-bar-fill" style="width:0%"></div></div>
-        </div>
-
-        <div class="metric-pill">
-          <span class="metric-label">RAM</span>
-          <span id="metric-ram-val">0%</span>
-          <div class="metric-bar-wrap"><div id="metric-ram-bar" class="metric-bar-fill" style="width:0%"></div></div>
-        </div>
-
-        <div class="metric-pill">
-          <span class="metric-label">SSD</span>
-          <span id="metric-disk-val">0%</span>
-          <div class="metric-bar-wrap"><div id="metric-disk-bar" class="metric-bar-fill" style="width:0%"></div></div>
-        </div>
-      </div>
     </header>
 
-    <!-- STACK STATUS -->
-    <h2 class="section-title">Состояние служб</h2>
-    <div class="status-panel">
-      <div class="status-card">
-        <div class="status-left">
-          <div id="dot-nginx" class="status-dot"></div>
-          <div>
-            <div class="status-name">Nginx Core</div>
-            <div id="text-nginx" class="status-state">Проверка...</div>
+    <main>
+      <section class="overview glass-surface" aria-labelledby="overview-title">
+        <div class="overview-heading">
+          <h2 class="section-title" id="overview-title">Состояние служб</h2>
+          <div class="metrics-group">
+            <div class="metric-pill">
+              <span class="metric-label">CPU</span>
+              <span id="metric-cpu-val">0%</span>
+              <div class="metric-bar-wrap"><div id="metric-cpu-bar" class="metric-bar-fill" style="width:0%"></div></div>
+            </div>
+
+            <div class="metric-pill">
+              <span class="metric-label">RAM</span>
+              <span id="metric-ram-val">0%</span>
+              <div class="metric-bar-wrap"><div id="metric-ram-bar" class="metric-bar-fill" style="width:0%"></div></div>
+            </div>
+
+            <div class="metric-pill">
+              <span class="metric-label">SSD</span>
+              <span id="metric-disk-val">0%</span>
+              <div class="metric-bar-wrap"><div id="metric-disk-bar" class="metric-bar-fill" style="width:0%"></div></div>
+            </div>
           </div>
         </div>
-      </div>
+        <div class="status-panel">
+          <div class="status-card">
+            <div class="status-left">
+              <div id="dot-nginx" class="status-dot"></div>
+              <div>
+                <div class="status-name">Nginx Core</div>
+                <div id="text-nginx" class="status-state">Проверка...</div>
+              </div>
+            </div>
+          </div>
 
-      <div class="status-card">
-        <div class="status-left">
-          <div id="dot-xui" class="status-dot"></div>
-          <div>
-            <div class="status-name">3X-UI & Xray</div>
-            <div id="text-xui" class="status-state">Проверка...</div>
+          <div class="status-card">
+            <div class="status-left">
+              <div id="dot-xui" class="status-dot"></div>
+              <div>
+                <div class="status-name">3X-UI & Xray</div>
+                <div id="text-xui" class="status-state">Проверка...</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="status-card">
+            <div class="status-left">
+              <div id="dot-telemt" class="status-dot"></div>
+              <div>
+                <div class="status-name">Telemt Proxy</div>
+                <div id="text-telemt" class="status-state">Проверка...</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="status-card">
+            <div class="status-left">
+              <div id="dot-adguard" class="status-dot"></div>
+              <div>
+                <div class="status-name">AdGuard Home</div>
+                <div id="text-adguard" class="status-state">Проверка...</div>
+              </div>
+            </div>
           </div>
         </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="stack-actions">
+          <button class="btn-action" onclick="restartStack()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Перезапустить стек
+          </button>
+
+          <button type="button" class="btn-action" id="refresh-config-btn" onclick="fetchFullState(true)">
+            Обновить пути и порты
+          </button>
+
+          <button class="btn-action" onclick="checkSSL()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span id="ssl-btn-text">Проверить сертификат SSL</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- SERVICES & INBOUNDS CONFIGURATION -->
+      <div id="services-grid">
+        <!-- Dynamically generated Inset Grouped sections -->
       </div>
 
-      <div class="status-card">
-        <div class="status-left">
-          <div id="dot-telemt" class="status-dot"></div>
-          <div>
-            <div class="status-name">Telemt Proxy</div>
-            <div id="text-telemt" class="status-state">Проверка...</div>
-          </div>
+      <!-- ACTIVE LINKS SUMMARY -->
+      <h2 class="section-title">Ссылки для подключения</h2>
+      <div class="links-card glass-surface">
+        <div id="links-container">
+          <!-- Dynamically generated active links -->
         </div>
       </div>
-
-      <div class="status-card">
-        <div class="status-left">
-          <div id="dot-adguard" class="status-dot"></div>
-          <div>
-            <div class="status-name">AdGuard Home</div>
-            <div id="text-adguard" class="status-state">Проверка...</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ACTION BUTTONS -->
-    <div class="stack-actions">
-      <button class="btn-action" onclick="restartStack()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-        Перезапустить стек
-      </button>
-
-      <button type="button" class="btn-action" id="refresh-config-btn" onclick="fetchFullState(true)">
-        Обновить пути и порты
-      </button>
-
-      <button class="btn-action" onclick="checkSSL()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span id="ssl-btn-text">Проверить сертификат SSL</span>
-      </button>
-    </div>
-
-    <!-- SERVICES & INBOUNDS CONFIGURATION -->
-    <div id="services-grid">
-      <!-- Dynamically generated Inset Grouped sections -->
-    </div>
-
-    <!-- ACTIVE LINKS SUMMARY -->
-    <h2 class="section-title">Ссылки для подключения</h2>
-    <div class="links-card">
-      <div id="links-container">
-        <!-- Dynamically generated active links -->
-      </div>
-    </div>
-
+    </main>
   </div>
 
   <!-- CONFIRMATION MODAL -->
@@ -2473,7 +2646,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           <div class="section-header">
             <h2 class="section-header-title">${grp.title}</h2>
           </div>
-          <div class="inset-card">
+          <div class="inset-card glass-surface">
             ${rowsHtml}
           </div>
         `;
@@ -2561,6 +2734,27 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       links.forEach(link => {
         const item = document.createElement('div');
         item.className = 'link-item';
+        if (link.id === 'xui_panel') {
+          let destination;
+          try {
+            destination = new URL(link.url);
+          } catch {
+            return;
+          }
+          if (destination.protocol !== 'https:' || destination.username || destination.password) return;
+
+          item.classList.add('panel-link-row');
+          item.innerHTML = `
+            <div class="link-info"><div class="link-name"></div></div>
+            <a class="primary-action panel-link" target="_blank" rel="noopener noreferrer"
+               title="Открывается в новой вкладке">Перейти</a>
+          `;
+          item.querySelector('.link-name').textContent = link.name;
+          item.querySelector('a').href = destination.href;
+          container.appendChild(item);
+          return;
+        }
+
         item.innerHTML = `
           <div class="link-info">
             <div class="link-name"></div>
@@ -2625,17 +2819,15 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         return;
       }
       document.body.innerHTML = `
-        <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; background:#000; color:#FFF; font-family:-apple-system,BlinkMacSystemFont,sans-serif;">
-          <div style="background:rgba(28,28,30,0.8); border:1px solid rgba(255,255,255,0.1); border-radius:22px; padding:36px 30px; width:100%; max-width:380px; text-align:center;">
-            <div style="font-size:40px; margin-bottom:12px;">🔒</div>
-            <h1 style="font-size:20px; font-weight:700; margin-bottom:8px;">Сессия завершена</h1>
-            <p style="font-size:13px; color:#8E8E93; margin-bottom:20px;">${message}</p>
-            <div style="background:rgba(0,0,0,0.5); padding:12px; border-radius:10px; font-family:monospace; font-size:13px; color:#30D158; margin-bottom:20px;">
-              # Для повторного открытия выполните в SSH:<br>server-mgr open
-            </div>
-            <p style="font-size:13px; color:#A1A1A6; margin-top:14px;">Вы можете безопасно закрыть эту вкладку браузера.</p>
+        <main class="session-shell">
+          <div class="session-card glass-surface">
+            <span class="brand-mark" aria-hidden="true"><img src="__BRAND_ICON__" width="28" height="28" alt=""></span>
+            <h1>Сессия завершена</h1>
+            <p>${message}</p>
+            <code class="session-command">server-mgr open</code>
+            <p>Для повторного входа выполните команду через SSH.</p>
           </div>
-        </div>
+        </main>
       `;
     }
 
@@ -2650,23 +2842,15 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     });
 
     function toggleTheme() {
-      const isLight = document.documentElement.classList.contains('theme-light') ||
-        (!document.documentElement.classList.contains('theme-dark') && window.matchMedia('(prefers-color-scheme: light)').matches);
-      if (isLight) {
-        document.documentElement.classList.remove('theme-light');
-        document.documentElement.classList.add('theme-dark');
-        localStorage.setItem('mgmt_theme', 'dark');
-      } else {
-        document.documentElement.classList.remove('theme-dark');
-        document.documentElement.classList.add('theme-light');
-        localStorage.setItem('mgmt_theme', 'light');
-      }
+      const isLight = document.documentElement.classList.toggle('theme-light');
+      try {
+        localStorage.setItem('mgmt_theme', isLight ? 'light' : 'dark');
+      } catch {}
       updateThemeIcon();
     }
 
     function updateThemeIcon() {
-      const isLight = document.documentElement.classList.contains('theme-light') ||
-        (!document.documentElement.classList.contains('theme-dark') && window.matchMedia('(prefers-color-scheme: light)').matches);
+      const isLight = document.documentElement.classList.contains('theme-light');
       const sun = document.getElementById('theme-icon-sun');
       const moon = document.getElementById('theme-icon-moon');
       if (sun && moon) {
@@ -2689,7 +2873,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   </script>
 </body>
 </html>
-"""
+""".replace("__THEME_CSS__", MANAGER_THEME_CSS).replace(
+    "__THEME_INIT__", MANAGER_THEME_INIT
+).replace("__BRAND_ICON__", FAVICON_DATA_URI)
 
 LOGIN_PAGE = """<!DOCTYPE html>
 <html lang="ru">
@@ -2699,128 +2885,98 @@ LOGIN_PAGE = """<!DOCTYPE html>
   <title>Вход — Конфигурирование сервера</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230A84FF'/%3E%3Cstop offset='100%25' stop-color='%230055D4'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FFFFFF'/%3E%3Cstop offset='100%25' stop-color='%23CFE4FF'/%3E%3C/linearGradient%3E%3Cfilter id='g' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.5' result='u'/%3E%3CfeComposite in='SourceGraphic' in2='u' operator='over'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23b)'/%3E%3Cpath d='M32 12 L46 17 C46 30 39 44 32 50 C25 44 18 30 18 17 Z' fill='rgba(255,255,255,0.15)' stroke='url(%23s)' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='29' r='4' fill='%2330D158' filter='url(%23g)'/%3E%3Cpath d='M26 37 L38 37' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M28 41 L36 41' stroke='rgba(255,255,255,0.7)' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
-    :root {
-      color-scheme: dark;
-      --l-bg: #101318;
-      --l-card: #181D25;
-      --l-border: #2C3441;
-      --l-text: #F1F4F8;
-      --l-sub: #ADB7C6;
-      --l-input-bg: #11161E;
-      --l-input-border: #414C5C;
-      --l-accent: #2764CA;
-      --l-accent-hover: #2358B0;
-      --l-focus: #8BB9FD;
-      --l-error: #FF9D9F;
-    }
-    @media (prefers-color-scheme: light) {
-      :root:not(.theme-dark) {
-        color-scheme: light;
-        --l-bg: #F3F5F8;
-        --l-card: #FFF;
-        --l-border: #DCE2E9;
-        --l-text: #17202D;
-        --l-sub: #556275;
-        --l-input-bg: #FFF;
-        --l-input-border: #8B98AA;
-        --l-focus: #2464C6;
-        --l-error: #9C3037;
-      }
-    }
-    html.theme-light {
-      color-scheme: light;
-      --l-bg: #F3F5F8;
-      --l-card: #FFF;
-      --l-border: #DCE2E9;
-      --l-text: #17202D;
-      --l-sub: #556275;
-      --l-input-bg: #FFF;
-      --l-input-border: #8B98AA;
-      --l-focus: #2464C6;
-      --l-error: #9C3037;
-    }
+__THEME_CSS__
     body {
-      background: var(--l-bg);
-      color: var(--l-text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
       min-height: 100vh;
       min-height: 100dvh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
-        max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      display: grid;
+      place-items: center;
+      padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+        max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
     }
+
     .login-card {
-      background: var(--l-card);
-      border: 1px solid var(--l-border);
-      border-radius: 14px;
-      padding: clamp(18px, 6vw, 30px);
-      width: 100%;
-      max-width: 380px;
+      width: min(100%, 448px);
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 var(--surface-highlight), 0 32px 70px -16px var(--surface-shadow);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      backdrop-filter: blur(20px) saturate(145%);
     }
-    h1 { font-size: 23px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.025em; }
-    p { font-size: 14px; color: var(--l-sub); margin-bottom: 22px; }
-    .input-wrap { margin-bottom: 16px; text-align: left; }
-    .input-wrap label { font-size: 13px; color: var(--l-sub); display: block; margin-bottom: 6px; font-weight: 500; }
-    input {
+
+    .login-content { padding: clamp(20px, 6vw, 32px); }
+    .login-header { text-align: center; margin-bottom: 24px; }
+    .login-header .brand-mark { width: 52px; height: 52px; margin: 0 auto 16px; }
+    .login-header .brand-mark img { width: 32px; height: 32px; }
+
+    .login-header h1 {
+      margin: 0;
+      font-size: clamp(20px, 5vw, 24px);
+      line-height: 1.22;
+      letter-spacing: -0.025em;
+      overflow-wrap: anywhere;
+    }
+
+    #login-form { display: grid; gap: 16px; }
+    .input-wrap { display: grid; gap: 6px; min-width: 0; }
+    .input-wrap label { font-size: 13px; font-weight: 600; }
+
+    .input-wrap input {
       width: 100%;
-      background: var(--l-input-bg);
-      border: 1px solid var(--l-input-border);
-      border-radius: 8px;
-      padding: 12px 14px;
-      color: var(--l-text);
+      min-width: 0;
+      min-height: 46px;
+      padding: 11px 14px;
+      border: 1px solid var(--btn-sec-border);
+      border-radius: var(--radius-small);
+      background: var(--input-bg);
+      color: var(--text-main);
       font-size: 16px;
-      transition: all 0.2s;
     }
-    input:focus-visible, button:focus-visible { outline: 2px solid var(--l-focus); outline-offset: 2px; }
-    .btn-login {
-      width: 100%;
-      min-height: 44px;
-      padding: 13px;
-      background: var(--l-accent);
-      border: none;
-      border-radius: 8px;
-      color: #FFF;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 10px;
-      transition: all 0.2s;
+
+    .input-wrap input:focus {
+      background: var(--input-focus);
+      border-color: var(--focus-color);
     }
-    .btn-login:hover { background: var(--l-accent-hover); }
-    .btn-login:active { transform: scale(0.98); }
-    .error-msg { color: var(--l-error); font-size: 13px; margin-top: 12px; display: none; }
+
+    .btn-login { min-height: 48px; margin-top: 2px; padding: 10px 14px; font-size: 15px; }
+
+    .error-msg {
+      display: none;
+      padding: 10px 12px;
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-small);
+      background: var(--input-bg);
+      color: var(--accent-red);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
   </style>
-  <script>
-    (function() {
-      const saved = localStorage.getItem('mgmt_theme');
-      if (saved === 'light') {
-        document.documentElement.classList.add('theme-light');
-      } else if (saved === 'dark') {
-        document.documentElement.classList.add('theme-dark');
-      }
-    })();
-  </script>
+__THEME_INIT__
 </head>
 <body>
-  <div class="login-card">
-    <h1>Конфигурирование сервера</h1>
-    <p>Вход администратора</p>
-    <form id="login-form">
-      <div class="input-wrap">
-        <label for="user">Имя пользователя</label>
-        <input id="user" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required />
+  <main class="login-card glass-surface" aria-labelledby="login-title">
+    <div class="window-bar">
+      <span class="window-lights" aria-hidden="true"><span></span><span></span><span></span></span>
+      Вход администратора
+    </div>
+    <div class="login-content">
+      <div class="login-header">
+        <span class="brand-mark" aria-hidden="true"><img src="__BRAND_ICON__" width="28" height="28" alt=""></span>
+        <h1 id="login-title">Конфигурирование сервера</h1>
       </div>
-      <div class="input-wrap">
-        <label for="pass">Пароль</label>
-        <input id="pass" type="password" autocomplete="current-password" required />
-      </div>
-      <button type="submit" class="btn-login">Войти</button>
-      <div id="err" class="error-msg" role="alert"></div>
-    </form>
-  </div>
+      <form id="login-form">
+        <div class="input-wrap">
+          <label for="user">Имя пользователя</label>
+          <input id="user" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required />
+        </div>
+        <div class="input-wrap">
+          <label for="pass">Пароль</label>
+          <input id="pass" type="password" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn-login primary-action">Войти</button>
+        <div id="err" class="error-msg" role="alert"></div>
+      </form>
+    </div>
+  </main>
   <script>
     document.getElementById('login-form').onsubmit = (e) => {
       e.preventDefault();
@@ -2848,7 +3004,9 @@ LOGIN_PAGE = """<!DOCTYPE html>
   </script>
 </body>
 </html>
-"""
+""".replace("__THEME_CSS__", MANAGER_THEME_CSS).replace(
+    "__THEME_INIT__", MANAGER_THEME_INIT
+).replace("__BRAND_ICON__", FAVICON_DATA_URI)
 
 LOGGED_OUT_PAGE = """<!DOCTYPE html>
 <html lang="ru">
@@ -2858,66 +3016,26 @@ LOGGED_OUT_PAGE = """<!DOCTYPE html>
   <title>Сессия завершена</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230A84FF'/%3E%3Cstop offset='100%25' stop-color='%230055D4'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FFFFFF'/%3E%3Cstop offset='100%25' stop-color='%23CFE4FF'/%3E%3C/linearGradient%3E%3Cfilter id='g' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.5' result='u'/%3E%3CfeComposite in='SourceGraphic' in2='u' operator='over'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23b)'/%3E%3Cpath d='M32 12 L46 17 C46 30 39 44 32 50 C25 44 18 30 18 17 Z' fill='rgba(255,255,255,0.15)' stroke='url(%23s)' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='29' r='4' fill='%2330D158' filter='url(%23g)'/%3E%3Cpath d='M26 37 L38 37' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M28 41 L36 41' stroke='rgba(255,255,255,0.7)' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
-    body {
-      background: #000;
-      color: #FFF;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .card {
-      background: rgba(28, 28, 30, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 24px;
-      padding: 36px 30px;
-      max-width: 440px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-    }
-    .icon { font-size: 46px; margin-bottom: 12px; }
-    h1 { font-size: 21px; font-weight: 700; margin-bottom: 8px; }
-    p { font-size: 14px; color: #8E8E93; line-height: 1.5; margin-bottom: 20px; }
-    .code-box {
-      background: rgba(0, 0, 0, 0.5);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 12px;
-      font-family: ui-monospace, Menlo, monospace;
-      font-size: 13px;
-      color: #34D399;
-      text-align: left;
-      margin-bottom: 20px;
-    }
+__THEME_CSS__
+    body { min-height: 100vh; padding: 20px; }
+    .session-shell { min-height: calc(100dvh - 40px); }
   </style>
-  <script>
-    (function() {
-      const saved = localStorage.getItem('mgmt_theme');
-      if (saved === 'light') {
-        document.documentElement.classList.add('theme-light');
-      } else if (saved === 'dark') {
-        document.documentElement.classList.add('theme-dark');
-      }
-    })();
-  </script>
+__THEME_INIT__
 </head>
 <body>
-  <div class="card">
-    <div class="icon">🔒</div>
-    <h1>Сессия завершена</h1>
-    <p>Порт модуля закрыт в файрволе UFW. Открытыми на сервере остались только порты <b>22</b> и <b>443</b>.</p>
-    <div class="code-box">
-      # Для повторного открытия выполните в SSH:<br>
-      server-mgr open
+  <main class="session-shell">
+    <div class="session-card glass-surface">
+      <span class="brand-mark" aria-hidden="true"><img src="__BRAND_ICON__" width="28" height="28" alt=""></span>
+      <h1>Сессия завершена</h1>
+      <p>Для повторного входа выполните команду через SSH.</p>
+      <code class="session-command">server-mgr open</code>
     </div>
-    <p style="font-size:13px; color:#A1A1A6; margin-top:14px;">Вы можете безопасно закрыть эту вкладку браузера.</p>
-  </div>
+  </main>
 </body>
 </html>
-"""
+""".replace("__THEME_CSS__", MANAGER_THEME_CSS).replace(
+    "__THEME_INIT__", MANAGER_THEME_INIT
+).replace("__BRAND_ICON__", FAVICON_DATA_URI)
 
 
 # ==============================================================================
@@ -3073,7 +3191,11 @@ class ServerManagerHandler(BaseHTTPRequestHandler):
             # Build Links Summary
             links = []
             if "xui_panel" in panel_urls:
-                links.append({"name": "Панель 3X-UI (HTTPS)", "url": panel_urls["xui_panel"]})
+                links.append({
+                    "id": "xui_panel",
+                    "name": "Панель 3X-UI (HTTPS)",
+                    "url": panel_urls["xui_panel"]
+                })
             if "sub_base64" in services:
                 sub_path = services['sub_base64']['current_path'].rstrip("/") + "/"
                 client_sid = services['sub_base64'].get("client_sub_id")
