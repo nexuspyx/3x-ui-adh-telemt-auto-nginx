@@ -2,7 +2,7 @@
 # ==============================================================================
 # 3X-UI + TELEMT + HARDENED NGINX + ADGUARD HOME (ONE-COMMAND INSTALLER)
 # Repository: https://github.com/nexuspyx/3x-ui-adh-telemt-auto-nginx
-# Generated: 13:47.13.12.2026
+# Generated: 13:59.13.12.2026
 # ==============================================================================
 
 set +x
@@ -709,6 +709,7 @@ nginx/telemt-panel.conf.template
 nginx/vhost.conf.template
 nginx/vless-profiles.sh
 server-manager/server_manager.py
+server-manager/telemt_control.py
 server-manager/server-mgr
 server-manager/server-manager.service
 sub-template/index.html
@@ -913,7 +914,8 @@ case "${RENEWED_LINEAGE:-}" in
     *) exit 0 ;;
 esac
 systemctl reload nginx
-systemctl restart x-ui telemt server-manager
+systemctl restart x-ui server-manager
+systemctl try-restart telemt
 EOF
 sed -i "s/DOMAIN_MARKER/$DOMAIN/" /etc/letsencrypt/renewal-hooks/deploy/hardened-nginx
 chmod 0700 /etc/letsencrypt/renewal-hooks/deploy/hardened-nginx
@@ -1492,6 +1494,7 @@ msg_inf "Шаг [8/9]: Установка и настройка модуля «�
 mkdir -p /etc/server-manager
 
 # Копирование скриптов модуля
+install -m 0644 "$WORKDIR/assets/server-manager/telemt_control.py" /usr/local/bin/telemt_control.py
 install -m 0644 "$WORKDIR/assets/server-manager/server_manager.py" /usr/local/bin/server-manager.py
 install -m 0644 "$WORKDIR/assets/server-manager/server-mgr" /usr/local/bin/server-mgr
 install -m 0644 "$WORKDIR/assets/server-manager/server-manager.service" /etc/systemd/system/server-manager.service

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Build Timestamp: 20:18.10.12.2026
+# Build Timestamp: 13:59.13.12.2026
 """
 ==============================================================================
 «КОНФИГУРИРОВАНИЕ СЕРВЕРА» (SERVER CONFIGURATION MANAGER)
@@ -24,6 +24,7 @@ import secrets
 import subprocess
 import tempfile
 import threading
+import telemt_control
 from contextlib import closing, contextmanager
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs, quote
@@ -760,8 +761,7 @@ def apply_service_changes(service_id, new_port, new_path, cfg):
             subprocess.run(["systemctl", "reset-failed", "x-ui"], check=False)
             subprocess.run(["systemctl", "restart", "x-ui"], check=False)
         elif service_id == "telemt":
-            subprocess.run(["systemctl", "reset-failed", "telemt"], check=False)
-            subprocess.run(["systemctl", "restart", "telemt"], check=False)
+            telemt_control.restart_active()
         # Note: adguard_doh changes only require nginx reload (handled above) since AdGuardHome backend is untouched
 
         # Cleanup backup
@@ -1720,6 +1720,9 @@ __THEME_CSS__
       text-decoration: none;
     }
 
+    button.panel-link { cursor: pointer; font-family: inherit; }
+    button.panel-link:disabled { opacity: .6; cursor: wait; }
+    .telemt-recovery { display: flex; flex-wrap: wrap; justify-content: flex-end; }
     .panel-link:hover { background: var(--btn-sec-hover); }
 
     /* === APPLE MODAL SHEET === */
@@ -2328,7 +2331,7 @@ __THEME_INIT__
         }).catch(() => {});
     }
 
-    async function fetchFullState(manual = false) {
+    async function fetchFullState(manual = false, preserve = false) {
       const request = ++stateRequest;
       const button = document.getElementById('refresh-config-btn');
       button.disabled = true;
@@ -2346,12 +2349,15 @@ __THEME_INIT__
         const st = data.status || {};
         setDot('nginx', st.nginx);
         setDot('xui', st.xui);
-        setDot('telemt', st.telemt);
+        const mode = currentServices.telemt?.mode;
+        setDot('telemt', mode === 'on');
+        if (mode !== 'on') document.getElementById('text-telemt').textContent =
+          mode === 'off' ? 'Отключено' : 'Проверьте службы';
         setDot('adguard', st.adguard);
         document.getElementById('ssl-btn-text').textContent = data.ssl?.valid
           ? `SSL: ${data.ssl.days_left} дн.` : 'Проверить сертификат SSL';
 
-        renderServices(currentServices, data.panel_urls, manual);
+        renderServices(currentServices, data.panel_urls, manual || preserve);
         if (manual) showToast('Пути и порты обновлены');
       } catch {
         if (request === stateRequest) showToast('Не удалось обновить пути и порты. Попробуйте ещё раз.');
@@ -2427,7 +2433,35 @@ __THEME_INIT__
       return element.innerHTML.replace(/"/g, '&quot;');
     }
 
+    async function setTelemt(button, enabled) {
+      if (!enabled && !confirm('Отключить TeleMT и его панель? Соединения прервутся. Автозапуск будет отключён.')) return;
+      button.disabled = true;
+      button.textContent = enabled ? 'Включение…' : 'Отключение…';
+      try {
+        const response = await fetch('api/telemt', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json', 'X-Manager-Action': 'telemt'},
+          body: JSON.stringify({enabled})
+        });
+        if (!response.ok || !(await response.json()).success) throw new Error();
+        showToast(enabled ? 'TeleMT и панель включены' : 'TeleMT и панель отключены');
+      } catch {
+        showToast('Не удалось переключить обе службы. Проверьте состояние.');
+      } finally {
+        await fetchFullState(false, true);
+        button.disabled = false;
+        button.textContent = enabled ? 'Включить' : 'Отключить';
+      }
+    }
+
     function renderPanelAction(service, value) {
+      if (service.id === 'telemt') {
+        const enable = '<button class="panel-link" onclick="setTelemt(this,true)">Включить</button>';
+        const disable = '<button class="panel-link" onclick="setTelemt(this,false)">Отключить</button>';
+        if (service.mode === 'on') return disable;
+        if (service.mode === 'off') return enable;
+        return '<div class="telemt-recovery">' + enable + disable + '</div>';
+      }
       if (!value) return '';
       try {
         const url = new URL(value);
@@ -2517,7 +2551,7 @@ __THEME_INIT__
                     </div>
                   </div>
                   <div class="service-row-right">
-                    <span class="badge">${s.badge || s.protocol}</span>
+                    <span class="badge">${s.mode === 'off' ? 'Отключено' : s.badge || s.protocol}</span>
                     <div class="btn-tune-chevron" aria-hidden="true">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                     </div>
@@ -2632,14 +2666,16 @@ __THEME_INIT__
     }
 
     function restartStack() {
-      if (!confirm('Перезапустить все сервисы (Nginx, 3X-UI, Telemt, AdGuard)?')) return;
+      if (!confirm('Перезапустить стек? Отключённый TeleMT останется отключённым.')) return;
       showToast('Перезапуск служб...');
       fetch('api/restart-stack', { method: 'POST' })
         .then(r => r.json())
-        .then(() => {
+        .then(data => {
+          if (!data.success) throw new Error();
           showToast('Стек успешно перезапущен!');
-          setTimeout(fetchFullState, 1500);
-        });
+        })
+        .catch(() => showToast('Не удалось перезапустить все службы'))
+        .finally(() => setTimeout(fetchFullState, 1500));
     }
 
     function checkSSL() {
@@ -3022,10 +3058,15 @@ class ServerManagerHandler(BaseHTTPRequestHandler):
             server_ip = cfg.get("server_ip", "127.0.0.1")
             try:
                 services = detect_live_services(cfg, strict=True)
+                mode = telemt_control.state()
+                if "telemt" in services:
+                    services["telemt"]["mode"] = mode
                 panel_urls = {
                     key: https_service_url(domain, services[key]["current_port"], services[key]["current_path"])
                     for key in ("xui_panel", "telemt_panel") if key in services
                 }
+                if mode != "on":
+                    panel_urls.pop("telemt_panel", None)
                 if "adguard_web" in services:
                     port = int(services["adguard_web"]["current_port"])
                     if not 1 <= port <= 65535:
@@ -3146,9 +3187,28 @@ class ServerManagerHandler(BaseHTTPRequestHandler):
             self.send_json({"success": ok, "message" if ok else "error": msg})
             return
 
+        if rel_path == "api/telemt":
+            if (self.headers.get("X-Manager-Action") != "telemt" or
+                    not isinstance(req_data, dict) or set(req_data) != {"enabled"} or
+                    type(req_data["enabled"]) is not bool):
+                self.send_json({"success": False}, 400)
+                return
+            try:
+                telemt_control.set_enabled(req_data["enabled"])
+            except (OSError, ValueError, subprocess.SubprocessError):
+                self.send_json({"success": False}, 503)
+                return
+            self.send_json({"success": True})
+            return
+
         # 3. API: Restart Stack
         if rel_path == "api/restart-stack":
-            subprocess.run(["systemctl", "restart", "nginx", "x-ui", "telemt", "AdGuardHome"], check=False)
+            try:
+                telemt_control.systemctl("restart", "nginx", "x-ui", "AdGuardHome")
+                telemt_control.restart_active()
+            except (OSError, subprocess.SubprocessError):
+                self.send_json({"success": False}, 503)
+                return
             self.send_json({"success": True})
             return
 
