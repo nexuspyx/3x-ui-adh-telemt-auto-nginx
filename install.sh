@@ -2,7 +2,7 @@
 # ==============================================================================
 # 3X-UI + TELEMT + HARDENED NGINX + ADGUARD HOME (ONE-COMMAND INSTALLER)
 # Repository: https://github.com/nexuspyx/3x-ui-adh-telemt-auto-nginx
-# Generated: 21:28.09.12.2026
+# Generated: 13:47.13.12.2026
 # ==============================================================================
 
 set +x
@@ -725,15 +725,7 @@ render_additional_vless_locations "$WORKDIR/assets/nginx/vhost.conf.template" > 
     fail "Не удалось сгенерировать маршруты Nginx для дополнительных входов."
 bash -n "$WORKDIR/assets/install/releases.sh" || fail "Синтаксическая ошибка в подготовке релизов."
 source "$WORKDIR/assets/install/releases.sh"
-XUI_TAG=""
-if XUI_TAG=$(curl -q -fsSL --proto '=https' --proto-redir '=https' \
-    --connect-timeout 4 --max-time 8 \
-    "https://api.github.com/repos/MHSanaei/3x-ui/releases/latest" 2>/dev/null | python3 -c 'import json, sys; print(json.load(sys.stdin).get("tag_name", ""))' 2>/dev/null) && [[ "$XUI_TAG" =~ ^v[0-9]+\.[0-9]+ ]]; then
-    :
-else
-    XUI_TAG="v3.11.0"
-fi
-prepare_fork_releases "$WORKDIR" "$(dpkg --print-architecture)" "$XUI_TAG" || fail "Не удалось подготовить проверенные релизы."
+prepare_fork_releases "$WORKDIR" "$(dpkg --print-architecture)" "${XUI_TAG:-}" || fail "Не удалось подготовить проверенные релизы."
 
 setup_swap() {
     local active available fs
