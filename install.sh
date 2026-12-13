@@ -1460,6 +1460,13 @@ ln -sf /etc/nginx/sites-available/telemt-panel.conf /etc/nginx/sites-enabled/tel
 
 # Настройка главного VHost 9443
 install -m 0644 "$WORKDIR/assets/nginx/vhost.conf.template" "$WORKDIR/vhost.conf.template"
+# До Nginx 1.25.1 HTTP/2 включается в listen. Сохраняем тот же синтаксис для Server Manager.
+nginx_version=$(nginx -v 2>&1 | sed -nE 's|.*nginx/([0-9.]+).*|\1|p')
+if [[ "$(printf '%s\n' 1.25.1 "$nginx_version" | sort -V | head -1)" != 1.25.1 ]]; then
+    sed -e 's/9443 ssl proxy_protocol;/9443 ssl http2 proxy_protocol;/' \
+        -e 's/^    http2 on;$/    # HTTP\/2 enabled in listen/' \
+        "$WORKDIR/assets/nginx/vhost.conf.template" > "$WORKDIR/vhost.conf.template"
+fi
 sed -e "s|__DOMAIN__|${DOMAIN}|g" \
     -e "s|__SUB_PATH__|${SUB_PATH}|g" \
     -e "s|__SUB_JSON_PATH__|${SUB_JSON_PATH}|g" \
