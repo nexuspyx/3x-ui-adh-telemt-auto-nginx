@@ -2,7 +2,7 @@
 # ==============================================================================
 # 3X-UI + TELEMT + HARDENED NGINX + ADGUARD HOME (ONE-COMMAND INSTALLER)
 # Repository: https://github.com/nexuspyx/3x-ui-adh-telemt-auto-nginx
-# Generated: 13:59.13.12.2026
+# Generated: 17:49.13.12.2026
 # ==============================================================================
 
 set +x
@@ -1264,9 +1264,21 @@ TG_PANEL_HASH=$(printf '%s\n' "$TG_PANEL_PASS" | htpasswd -niBC 10 admin 2>/dev/
 [[ -n "$TG_PANEL_HASH" ]] || fail "Хеш пароля Telemt Panel пуст."
 
 install -m 0644 "$WORKDIR/assets/telemt/telemt-panel.toml.template" "$WORKDIR/telemt-panel.toml.template"
-sed -e "s|__TG_PANEL_INTERNAL_PORT__|${TG_PANEL_INTERNAL_PORT}|g" \
-    -e "s|__TG_PANEL_PASS_HASH__|${TG_PANEL_HASH}|g" \
-    "$WORKDIR/telemt-panel.toml.template" > /etc/telemt-panel/config.toml
+printf '%s' "$TG_PANEL_HASH" | python3 -c '
+from pathlib import Path
+import secrets
+import sys
+import tomllib
+
+template = Path(sys.argv[1]).read_text()
+secret = secrets.token_hex(32)
+config = template.replace("__TG_PANEL_INTERNAL_PORT__", sys.argv[2])
+config = config.replace("__TG_PANEL_PASS_HASH__", sys.stdin.read())
+config = config.replace("__TG_PANEL_JWT_SECRET__", secret)
+if tomllib.loads(config)["auth"].get("jwt_secret") != secret:
+    raise SystemExit("Не удалось задать JWT-секрет Telemt Panel.")
+sys.stdout.write(config)
+' "$WORKDIR/telemt-panel.toml.template" "$TG_PANEL_INTERNAL_PORT" > /etc/telemt-panel/config.toml
 
 # Systemd службы Telemt
 install -m 0644 "$WORKDIR/assets/telemt/telemt.service" /etc/systemd/system/telemt.service

@@ -13,6 +13,7 @@ auth_header = ""
 [auth]
 username = "admin"
 password_hash = "__TG_PANEL_PASS_HASH__"
+jwt_secret = "__TG_PANEL_JWT_SECRET__"
 
 [store]
 driver = "sqlite"
