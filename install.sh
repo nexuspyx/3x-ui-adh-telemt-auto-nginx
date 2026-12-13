@@ -799,9 +799,26 @@ if [[ -f /etc/ufw/sysctl.conf ]]; then
 fi
 msg_ok "Правила для SSH и 443 TCP/UDP добавлены в UFW (IPv6 отключен, ICMP ping заглушен)."
 
+msg_inf "Установка или обновление Nginx из настроенных репозиториев APT..."
+apt-get install -q -y --no-remove nginx nginx-full libnginx-mod-stream ||
+    fail "Не удалось установить Nginx и модуль stream. Проверьте ошибки APT выше."
+nginx_build=$(nginx -V 2>&1) || fail "Не удалось получить параметры сборки Nginx."
+nginx_version=$(sed -nE 's|^nginx version: nginx/([0-9.]+).*|\1|p' <<< "$nginx_build")
+[[ "$nginx_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "Не удалось определить версию Nginx."
+for module in http_ssl http_v2 http_realip stream_ssl_preread; do
+    [[ "$nginx_build" == *"--with-${module}_module"* ]] ||
+        fail "В Nginx $nginx_version отсутствует модуль ${module}."
+done
+nginx -t || fail "Исходная конфигурация Nginx не прошла проверку. См. ошибку выше."
+if [[ "$nginx_build" == *"--with-stream=dynamic"* ]]; then
+    nginx -T 2>/dev/null | grep -E '^[[:space:]]*load_module[[:space:]]+[^;]*ngx_stream_module\.so' >/dev/null ||
+        fail "Не загружен модуль stream. Проверьте /etc/nginx/modules-enabled/."
+fi
+msg_ok "Nginx $nginx_version и необходимые модули проверены."
+
 apt-get install -q -y --no-remove \
     curl wget jq sudo certbot python3-certbot-dns-cloudflare \
-    sqlite3 ufw fail2ban python3-systemd nftables nginx-full \
+    sqlite3 ufw fail2ban python3-systemd nftables \
     tar gzip openssl procps iproute2 netcat-openbsd apache2-utils \
     ca-certificates
 
@@ -1461,7 +1478,6 @@ ln -sf /etc/nginx/sites-available/telemt-panel.conf /etc/nginx/sites-enabled/tel
 # Настройка главного VHost 9443
 install -m 0644 "$WORKDIR/assets/nginx/vhost.conf.template" "$WORKDIR/vhost.conf.template"
 # До Nginx 1.25.1 HTTP/2 включается в listen. Сохраняем тот же синтаксис для Server Manager.
-nginx_version=$(nginx -v 2>&1 | sed -nE 's|.*nginx/([0-9.]+).*|\1|p')
 if [[ "$(printf '%s\n' 1.25.1 "$nginx_version" | sort -V | head -1)" != 1.25.1 ]]; then
     sed -e 's/9443 ssl proxy_protocol;/9443 ssl http2 proxy_protocol;/' \
         -e 's/^    http2 on;$/    # HTTP\/2 enabled in listen/' \
