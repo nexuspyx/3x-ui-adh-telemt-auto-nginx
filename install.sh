@@ -2,7 +2,7 @@
 # ==============================================================================
 # 3X-UI + TELEMT + HARDENED NGINX + ADGUARD HOME (ONE-COMMAND INSTALLER)
 # Repository: https://github.com/nexuspyx/3x-ui-adh-telemt-auto-nginx
-# Generated: 17:49.13.12.2026
+# Generated: 18:41.13.12.2026
 # ==============================================================================
 
 set +x
@@ -696,6 +696,8 @@ while IFS= read -r asset; do
     [[ -s "$destination" ]] || fail "Ресурс пуст: $asset"
 done <<'PROJECT_ASSETS'
 install/releases.sh
+install/health.py
+install/nginx_limits.py
 adguard/AdGuardHome.yaml.template
 adguard/configure_xui_dns.py
 telemt/telemt.toml.template
@@ -819,7 +821,7 @@ msg_ok "Nginx $nginx_version и необходимые модули провер
 apt-get install -q -y --no-remove \
     curl wget jq sudo certbot python3-certbot-dns-cloudflare \
     sqlite3 ufw fail2ban python3-systemd nftables \
-    tar gzip openssl procps iproute2 netcat-openbsd apache2-utils \
+    tar gzip openssl procps iproute2 netcat-openbsd apache2-utils bind9-dnsutils \
     ca-certificates
 
 # Отключение IPv6, скрытие ICMP Ping и включение BBR
@@ -1098,6 +1100,7 @@ VALUES (
     '{
       "network": "ws",
       "security": "none",
+      "sockopt": {"trustedXForwardedFor": ["X-Forwarded-For"]},
       "wsSettings": {
         "acceptProxyProtocol": false,
         "path": "${WS_PATH_LEADING}",
@@ -1218,10 +1221,9 @@ EOF
 # Синхронизация DNS AdGuard Home с шаблоном Xray в SQLite 3x-ui
 msg_inf "Конфигурирование DNS AdGuard Home (порт ${ADH_DNS_PORT}) в шаблоне Xray..."
 install -m 0644 "$WORKDIR/assets/adguard/configure_xui_dns.py" "$WORKDIR/configure_xui_dns.py"
-if [[ -f "$WORKDIR/configure_xui_dns.py" ]]; then
-    python3 "$WORKDIR/configure_xui_dns.py" "/etc/x-ui/x-ui.db" "${ADH_DNS_PORT}" || msg_warn "Предупреждение: авто-патчинг DNS шаблона вернул ошибку, продолжаем установку..."
-    install -o root -g root -m 0755 "$WORKDIR/configure_xui_dns.py" /usr/local/bin/x-ui-dns-sync 2>/dev/null || true
-fi
+python3 "$WORKDIR/configure_xui_dns.py" "/etc/x-ui/x-ui.db" "${ADH_DNS_PORT}" ||
+    fail "Не удалось настроить DNS шаблона Xray."
+install -o root -g root -m 0755 "$WORKDIR/configure_xui_dns.py" /usr/local/bin/x-ui-dns-sync
 
 systemctl daemon-reload
 systemctl enable --now x-ui
@@ -1469,6 +1471,9 @@ install -m 0644 "$WORKDIR/assets/nginx/01-bot-protection.conf" /etc/nginx/conf.d
 install -m 0644 "$WORKDIR/assets/nginx/stream.conf.template" "$WORKDIR/stream.conf.template"
 sed "s|__REALITY_DOMAIN__|${DOMAIN}|g" "$WORKDIR/stream.conf.template" > /etc/nginx/stream-enabled/stream.conf
 
+python3 "$WORKDIR/assets/install/nginx_limits.py" /etc/nginx/nginx.conf ||
+    fail "Не удалось применить лимиты Nginx."
+
 # Включение stream блока в nginx.conf если не включен
 if ! grep -q "stream-enabled" /etc/nginx/nginx.conf; then
     echo "stream { include /etc/nginx/stream-enabled/*.conf; }" >> /etc/nginx/nginx.conf
@@ -1617,11 +1622,7 @@ systemctl enable fail2ban || fail "Не удалось включить Fail2ban
 systemctl restart fail2ban || fail "Не удалось запустить Fail2ban."
 msg_ok "Fail2ban установлен и настроен: прогрессивный бан активен, нарушители блокируются на уровне всех портов сервера."
 
-# Освобождение оперативной памяти: очистка временного каталога инсталлятора из tmpfs
-if [[ -n "${WORKDIR:-}" && -d "$WORKDIR" ]]; then
-    rm -rf "$WORKDIR"
-    WORKDIR=""
-fi
+# Рабочий каталог после итоговой проверки очистит обработчик EXIT.
 
 # На Ubuntu KVM/QEMU удаление прошивок может снять зависимый linux-image-generic.
 verify_virtual_kernel() {
@@ -1677,6 +1678,14 @@ optimize_disk_footprint() {
 }
 optimize_disk_footprint
 
+msg_inf "Проверка служб и стабильности процессов в течение 30 секунд..."
+health_ok=yes
+if ! printf '%s\n' "$PANEL_PATH" | python3 "$WORKDIR/assets/install/health.py" \
+    "$DOMAIN" "$PANEL_PORT" "$MGMT_PORT" "$TG_PANEL_PORT" "$TG_PANEL_INTERNAL_PORT" \
+    "$TG_PORT" "$ADH_DNS_PORT" "$WS_PORT" "$TROJAN_PORT" "$GRPC_PORT" "$XRAY_BIN"; then
+    health_ok=no
+fi
+
 # ─────────────────────────────────────────────────────────────────────────────
 # FINAL SUMMARY REPORT
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1685,7 +1694,7 @@ umask 077
 set -o noclobber
 cat << EOF > /root/server_credentials.txt
 ╔══════════════════════════════════════════════════════════════════════════════════════╗
-║                   СЕРВЕР УСПЕШНО НАСТРОЕН И ЗАЩИЩЕН (STEALTH-РЕЖИМ)                  ║
+║                   ДАННЫЕ ДОСТУПА К СЛУЖБАМ СЕРВЕРА                  ║
 ╚══════════════════════════════════════════════════════════════════════════════════════╝
 
 [0] МОДУЛЬ «КОНФИГУРИРОВАНИЕ СЕРВЕРА» (STEALTH DASHBOARD):
@@ -1781,4 +1790,6 @@ EOF
 )
 echo
 msg_ok "Данные доступа сохранены в закрытом файле /root/server_credentials.txt."
+[[ "$health_ok" == yes ]] || fail "Установка не прошла итоговую проверку. См. сообщения выше."
+msg_ok "Установка завершена, службы прошли проверку."
 msg_inf "Каталог на сервере для загрузки вашего сайта: /var/www/html/"

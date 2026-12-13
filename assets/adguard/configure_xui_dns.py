@@ -2,7 +2,7 @@
 """
 Синхронизация Xray Core (3x-ui) и AdGuard Home DNS.
 Выполняет безопасный идемпотентный JSON-патчинг шаблона xrayTemplateConfig в базе SQLite.
-Generated: 21:32.29.10.2026
+Generated: 18:41.13.12.2026
 """
 import json
 import re
@@ -152,7 +152,7 @@ def patch_xui_dns(db_path="/etc/x-ui/x-ui.db", dns_port=None):
         # 1. Секция DNS
         cfg.setdefault("dns", {})
         cfg["dns"]["tag"] = "dns_inbound"
-        cfg["dns"]["queryStrategy"] = "UseIP"
+        cfg["dns"]["queryStrategy"] = "UseIPv4"
         cfg["dns"]["servers"] = [
             {
                 "address": "127.0.0.1",
@@ -160,7 +160,7 @@ def patch_xui_dns(db_path="/etc/x-ui/x-ui.db", dns_port=None):
                 "domains": [],
                 "expectedIPs": [],
                 "unexpectedIPs": [],
-                "queryStrategy": "UseIP",
+                "queryStrategy": "UseIPv4",
                 "skipFallback": False,
                 "disableCache": False,
                 "finalQuery": False,

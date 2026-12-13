@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Generated: 18:41.13.12.2026
 
 # Генерирует сегмент из 12 различных латинских букв в смешанном регистре.
 random_vless_path_segment() {
@@ -70,7 +71,7 @@ render_additional_vless_sql() {
         tag="in-$port-tcp"
         group_id=$(openssl rand -hex 8) || return 1
         if [[ "$transport" == ws ]]; then
-            options='"wsSettings":{"acceptProxyProtocol":false,"path":"'"$path"'","host":"'"$DOMAIN"'"}'
+            options='"sockopt":{"trustedXForwardedFor":["X-Forwarded-For"]},"wsSettings":{"acceptProxyProtocol":false,"path":"'"$path"'","host":"'"$DOMAIN"'"}'
             alpn='["http/1.1"]'
         else
             options='"xhttpSettings":{"path":"'"$path"'","mode":"stream-up"},"sockopt":{"trustedXForwardedFor":["X-Forwarded-For"]}'
