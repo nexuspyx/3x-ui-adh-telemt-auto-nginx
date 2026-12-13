@@ -132,6 +132,50 @@ class ForkInstallerTest(unittest.TestCase):
             self.assertFalse(prefix.islower() or prefix.isupper())
         self.assertEqual(len({path.lower() for _, _, path in profiles}), 9)
 
+    def test_virtual_kernel_cleanup(self):
+        source = SCRIPT.read_text()
+        start = source.index("verify_virtual_kernel()")
+        functions = source[start:source.index("\noptimize_disk_footprint\n", start)]
+        mocks = """
+set -eo pipefail
+exec 3>&1
+fail() { exit 1; }
+msg_inf() { :; }
+msg_ok() { :; }
+systemd-detect-virt() { echo "$VIRT"; }
+uname() { echo "$KERNEL"; }
+dpkg() { [[ "$1" == -l ]]; }
+dpkg-query() { echo "$STATUS"; }
+apt-mark() { echo "$MARK"; }
+apt-get() {
+    echo "$*" >&3
+    if [[ "$*" == *autoremove* && "$FAIL" == after ]]; then STATUS=""; fi
+    [[ "$*" != *install* || "$FAIL" != install ]]
+}
+rm() { :; }
+"""
+        for os_id, virt, kernel, expected in [
+            ("ubuntu", "kvm", "7.0-generic", True),
+            ("ubuntu", "qemu", "6.8-generic", True),
+            ("ubuntu", "docker", "6.8-generic", False),
+            ("ubuntu", "kvm", "6.8-aws", False),
+            ("debian", "kvm", "6.12-amd64", False),
+            ("ubuntu", "none", "6.8-generic", False),
+        ]:
+            for failure in ("", "install", "missing", "auto", "after"):
+                result = subprocess.run(
+                    ["bash", "-c", mocks + functions + "\noptimize_disk_footprint", "test"],
+                    env=dict(os.environ, ID=os_id, VIRT=virt, KERNEL=kernel,
+                             FAIL=failure,
+                             STATUS="" if failure == "missing" else "install ok installed",
+                             MARK="" if failure == "auto" else "linux-image-virtual"),
+                    capture_output=True, text=True,
+                )
+                self.assertEqual(result.returncode == 0, not (failure and expected), result.stderr)
+                self.assertEqual("install linux-image-virtual" in result.stdout, expected)
+                if expected and failure and failure != "after":
+                    self.assertNotIn("autoremove", result.stdout)
+
     def test_automatic_prefix_reaches_installation_with_exact_random_lengths(self):
         for _ in range(3):
             result = run_wizard()

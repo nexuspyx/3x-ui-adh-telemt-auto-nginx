@@ -1593,11 +1593,25 @@ if [[ -n "${WORKDIR:-}" && -d "$WORKDIR" ]]; then
     WORKDIR=""
 fi
 
+# На Ubuntu KVM/QEMU удаление прошивок может снять зависимый linux-image-generic.
+verify_virtual_kernel() {
+    [[ "$(dpkg-query -W -f='${Status}' linux-image-virtual)" == "install ok installed" ]] &&
+        [[ "$(apt-mark showmanual linux-image-virtual)" == linux-image-virtual ]] ||
+        fail "Не подтверждено обновление ядра через linux-image-virtual."
+}
+
 # Оптимизация дискового пространства и удаление неиспользуемого балласта
 optimize_disk_footprint() {
     msg_inf "Оптимизация дискового пространства и удаление балласта..."
-    local virt
+    local virt protect_kernel=0
     virt=$(systemd-detect-virt 2>/dev/null || echo "none")
+    if [[ "$ID" == ubuntu && ( "$virt" == kvm || "$virt" == qemu ) && "$(uname -r)" == *-generic ]]; then
+        DEBIAN_FRONTEND=noninteractive apt-get -q -y --no-remove --no-install-recommends install linux-image-virtual ||
+            fail "Не удалось установить linux-image-virtual. Очистка остановлена."
+        apt-mark manual linux-image-virtual || fail "Не удалось защитить метапакет ядра."
+        verify_virtual_kernel
+        protect_kernel=1
+    fi
     if [[ "$virt" != "none" && "$virt" != "" ]]; then
         if dpkg -l "linux-firmware*" >/dev/null 2>&1; then
             DEBIAN_FRONTEND=noninteractive apt-get purge -q -y "linux-firmware*" firmware-sof-signed >/dev/null 2>&1 || true
@@ -1624,6 +1638,9 @@ optimize_disk_footprint() {
     fi
 
     DEBIAN_FRONTEND=noninteractive apt-get autoremove -q -y --purge >/dev/null 2>&1 || true
+    if (( protect_kernel )); then
+        verify_virtual_kernel
+    fi
     apt-get clean >/dev/null 2>&1 || true
     rm -rf /var/cache/apt/archives/* /var/lib/apt/lists/* 2>/dev/null || true
     msg_ok "Оптимизация диска завершена (кэши очищены, балласт удален)."
