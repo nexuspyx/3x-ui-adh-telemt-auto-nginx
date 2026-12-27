@@ -1,0 +1,47 @@
+name: Interests binaries
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - assets/server-manager/interests-install.sh
+      - assets/server-manager/interests.go
+      - assets/server-manager/go.mod
+      - assets/server-manager/go.sum
+      - .github/workflows/interests.yml
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: assets/server-manager
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: assets/server-manager/go.mod
+          cache-dependency-path: assets/server-manager/go.sum
+      - run: go test -mod=readonly ./...
+      - name: Build Linux binaries
+        run: |
+          for arch in amd64 arm64; do
+            CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -mod=readonly -trimpath -buildvcs=false -o "sm-interests-linux-$arch" .
+          done
+          date -u '+{"completed_utc":"%H:%M.%d.%m.%Y"}' > build.json
+          sha256sum sm-interests-linux-* > SHA256SUMS
+      - name: Publish versioned binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(sed -n 's/^tag=//p' interests-install.sh)
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release download "$tag" --dir existing
+            (cd existing && sha256sum --check ../SHA256SUMS)
+            exit 0
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --latest=false --title "$tag" --notes "Linux amd64 / arm64" sm-interests-linux-* SHA256SUMS build.json

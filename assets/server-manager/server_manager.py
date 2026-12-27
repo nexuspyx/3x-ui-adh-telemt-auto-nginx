@@ -3151,7 +3151,9 @@ class ServerManagerHandler(BaseHTTPRequestHandler):
             return
 
         # Main Dashboard Page
-        self.send_html(HTML_PAGE)
+        fragment = Path(__file__).with_name("interests.html")
+        section = fragment.read_text(encoding="utf-8") if fragment.is_file() else ""
+        self.send_html(HTML_PAGE.replace("<!-- SERVICES & INBOUNDS CONFIGURATION -->", section))
 
     def do_POST(self):
         cfg = self.request_config()
@@ -3167,6 +3169,10 @@ class ServerManagerHandler(BaseHTTPRequestHandler):
             return
 
         rel_path = path[len(expected_prefix):].rstrip("/")
+
+        if rel_path == "api/interests":
+            from interests_api import handle
+            return handle(self, XUI_DB_PATH)
 
         content_len = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(content_len).decode("utf-8") if content_len > 0 else "{}"

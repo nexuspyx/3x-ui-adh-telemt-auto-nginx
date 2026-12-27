@@ -1,0 +1,8 @@
+[Unit]
+Description=Refresh client index while collecting
+PartOf=sm-interests.service
+
+[Timer]
+OnActiveSec=5min
+OnUnitActiveSec=5min
+Unit=sm-interests-ids.service

@@ -1,0 +1,39 @@
+[Unit]
+Description=Server Manager domain activity
+After=x-ui.service sm-interests-ids.service
+Requires=sm-interests-ids.service
+Wants=sm-interests-ids.timer
+StartLimitBurst=3
+StartLimitIntervalSec=600
+
+[Service]
+ExecStart=/usr/local/bin/sm-interests
+UMask=0077
+CPUQuota=3%
+MemoryMax=64M
+MemorySwapMax=0
+Environment=GOMEMLIMIT=35MiB GOMAXPROCS=1
+Nice=15
+IOSchedulingClass=idle
+ProtectSystem=strict
+ProtectHome=true
+PrivateNetwork=true
+PrivateDevices=true
+PrivateTmp=true
+NoNewPrivileges=true
+BindReadOnlyPaths=/var/log/x-ui /run/sm-interests /etc/sm-interests
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+AmbientCapabilities=CAP_DAC_READ_SEARCH
+SystemCallFilter=~open_by_handle_at name_to_handle_at
+RestrictAddressFamilies=AF_UNIX
+RootDirectory=/var/lib/sm-interests-root
+BindReadOnlyPaths=/usr/local/bin/sm-interests
+BindPaths=/var/lib/server-manager/interests
+User=sm-interests
+Group=sm-interests
+ReadWritePaths=/var/lib/server-manager/interests
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

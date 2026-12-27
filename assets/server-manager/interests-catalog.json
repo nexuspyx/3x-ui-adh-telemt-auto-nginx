@@ -1,0 +1,10 @@
+{
+  "Автомобили": ["auto.ru", "drom.ru", "drive2.ru", "autonews.ru"],
+  "Покупки": ["ozon.ru", "wildberries.ru", "avito.ru", "aliexpress.com", "lamoda.ru", "youla.ru"],
+  "Путешествия": ["aviasales.ru", "ostrovok.ru", "tutu.ru", "booking.com", "trip.com"],
+  "Электроника": ["dns-shop.ru", "mvideo.ru", "eldorado.ru", "citilink.ru"],
+  "Недвижимость": ["cian.ru", "domclick.ru"],
+  "Спорт": ["sports.ru", "championat.com", "sport-express.ru", "sport.ru"],
+  "Развлечения": ["youtube.com", "kinopoisk.ru", "rutube.ru", "twitch.tv", "ivi.ru", "okko.tv"],
+  "Дом": ["leroymerlin.ru", "petrovich.ru", "hoff.ru", "lemanapro.ru"]
+}

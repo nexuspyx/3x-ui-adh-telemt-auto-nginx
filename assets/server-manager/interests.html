@@ -1,0 +1,75 @@
+<details class="glass-surface" id="interests">
+  <summary>Интересы · настройки и статистика</summary>
+  <div class="interest-controls">
+    <button id="collect" disabled>Сбор статистики</button>
+    <button id="clear-stats" disabled>Сбросить статистику</button>
+  </div>
+  <p>Все клиенты · хранение 30 дней · обновление каждые 15 минут</p>
+  <div class="interest-controls">
+    <select aria-label="Клиент" id="person"><option value="0">Выберите клиента</option></select>
+    <select aria-label="Период" id="period"><option value="7">7 дней</option><option value="30">30 дней</option></select>
+    <button id="reload-stats">Обновить</button>
+  </div>
+  <p id="coverage" role="status"></p>
+  <ol id="ranking"></ol>
+  <small>ТОП-30 по числу активных 10-минутных интервалов. Оценка приблизительная. В рейтинге только сайты из справочника. Прочие домены и IP считаются без названий. После перезапуска возможны пропуски.</small>
+</details>
+<style>
+#interests{margin:18px 0;padding:16px;border-radius:20px;color:var(--text-main);min-width:0}
+#interests summary{font-weight:600;cursor:pointer;line-height:1.5;padding:11px 0}
+#interests p,#interests small{color:var(--text-secondary);line-height:1.45}
+.interest-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#interests :is(button,select){min-height:44px;min-width:44px;max-width:100%;border-radius:12px;border:1px solid currentColor;background:transparent;color:inherit;padding:8px 12px;font:inherit;cursor:pointer}
+#interests button:enabled:hover{background:#008cff22}
+#interests button:disabled{opacity:.55;cursor:default}
+#person{flex:1 1 190px}
+#ranking{padding-left:26px}
+#ranking li{padding:9px 0;overflow-wrap:anywhere;border-bottom:1px solid #8884}
+#ranking b{float:right;margin-left:10px;font-variant-numeric:tabular-nums}
+</style>
+<script>
+(()=>{
+ const byId=id=>document.getElementById(id);
+ const box=byId('interests'), toggle=byId('collect'), clear=byId('clear-stats');
+ const who=byId('person'), period=byId('period'), status=byId('coverage'), list=byId('ranking');
+ let enabled=false, busy=false;
+ async function request(data){
+   const r=await fetch('api/interests',{method:'POST',headers:{'X-Interests':'1','Content-Type':'application/json'},body:JSON.stringify(data)});
+   if(!r.ok) throw Error();
+   return r.json();
+ }
+ async function refresh(change){
+   if(busy)return;
+   busy=true;
+   const client=Number(who.value);
+   list.replaceChildren();
+   status.textContent='Обновление…';
+   for(const el of box.querySelectorAll('button,select')) el.disabled=true;
+   try{
+     if(change)await request(change);
+     const data=await request({client,days:Number(period.value)});
+     who.replaceChildren(new Option('Выберите клиента','0'));
+     for(const [id,name] of data.clients)who.add(new Option(name||String(id),String(id)));
+     who.value=String(client);
+     enabled=data.active||data.enabled;
+     toggle.textContent=enabled?'Отключить сбор':'Включить сбор';
+     toggle.disabled=!data.installed;
+     clear.disabled=enabled;
+     const total=data.domains+data.ips;
+     status.textContent=!data.installed?'Сборщик не установлен':data.active?'Сбор включён':enabled?'Сбор остановлен из-за ошибки':'Сбор выключен';
+     if(client)status.textContent+=total?' · Домены среди учтённых соединений '+Math.round(100*data.domains/total)+'% · Только IP '+data.ips+' · Прочие домены '+data.other:' · Пока нет данных';
+     for(const [name,n,group] of data.sites){
+       const li=document.createElement('li'), num=document.createElement('b');
+       num.textContent=n;
+       li.append(num,document.createTextNode(name+" · "+group));
+       list.append(li);
+     }
+   }catch{status.textContent='Не удалось обновить данные. Повторите через несколько секунд.'}
+   finally{busy=false;who.disabled=period.disabled=byId('reload-stats').disabled=false}
+ }
+ box.ontoggle=()=>{if(box.open)refresh()};
+ toggle.onclick=()=>refresh({enabled:!enabled});
+ clear.onclick=()=>{if(prompt('Будет удалена вся статистика интересов всех клиентов из interests.db. Для подтверждения введите СБРОСИТЬ')==='СБРОСИТЬ')refresh({reset:'СБРОСИТЬ'})};
+ who.onchange=period.onchange=byId('reload-stats').onclick=()=>refresh();
+})();
+</script>
