@@ -10,14 +10,15 @@ import sys
 import tempfile
 import time
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets/server-manager"
 PYTHON = ASSETS / "server_manager.py"
 SPEC = importlib.util.spec_from_file_location("server_manager", PYTHON)
 manager = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(manager)
+with patch.object(sys, "path", [str(ASSETS), *sys.path]):
+    SPEC.loader.exec_module(manager)
 
 
 class ForkServerManager(unittest.TestCase):
@@ -127,7 +128,11 @@ class ForkServerManager(unittest.TestCase):
             )
             context.wrap_socket.assert_called_once_with(listener, server_side=True)
             server.serve_forever.assert_called_once()
-            monitor.return_value.start.assert_called_once()
+            self.assertEqual(monitor.call_args_list, [
+                call(target=manager.firewall_monitor_thread, daemon=True),
+                call(target=manager.MONTHLY_TRAFFIC.run, daemon=True),
+            ])
+            self.assertEqual(monitor.return_value.start.call_count, 2)
 
     def test_active_ufw_open_records_actual_timer_and_preserves_ssh(self):
         start = time.time()

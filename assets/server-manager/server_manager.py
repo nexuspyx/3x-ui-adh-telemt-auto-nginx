@@ -25,6 +25,7 @@ import subprocess
 import tempfile
 import threading
 import telemt_control
+from server_manager_traffic import MonthlyTraffic
 from contextlib import closing, contextmanager
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs, quote
@@ -38,6 +39,7 @@ CREDENTIALS_FILE = "/root/server_credentials.txt"
 XUI_DB_PATH = "/etc/x-ui/x-ui.db"
 TELEMT_CONF_PATH = "/etc/telemt/config.toml"
 ADGUARD_CONF_PATH = "/opt/AdGuardHome/AdGuardHome.yaml"
+MONTHLY_TRAFFIC = MonthlyTraffic(XUI_DB_PATH, "/etc/server-manager/monthly-traffic.json")
 
 # In-memory session store & rate limiting
 SESSIONS = {}  # token -> {"user": user, "expires": timestamp}
@@ -1290,6 +1292,19 @@ __THEME_CSS__
       letter-spacing: 0.5px;
     }
 
+    .monthly-traffic {
+      margin-block: 0 12px;
+      padding: 8px 12px;
+      gap: 4px 12px;
+    }
+
+    .monthly-traffic-detail {
+      grid-column: 1 / -1;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 400;
+    }
+
     .metric-bar-wrap {
       grid-column: 1 / -1;
       height: 3px;
@@ -2032,6 +2047,11 @@ __THEME_INIT__
             </div>
           </div>
         </div>
+        <div class="metric-pill monthly-traffic">
+          <span class="metric-label">Трафик за месяц · 3X-UI</span>
+          <strong id="monthly-traffic-total">—</strong>
+          <span class="monthly-traffic-detail" id="monthly-traffic-detail">Загрузка данных…</span>
+        </div>
         <div class="status-panel">
           <div class="status-card">
             <div class="status-left">
@@ -2315,6 +2335,28 @@ __THEME_INIT__
       return res;
     }
 
+    function renderMonthlyTraffic(traffic) {
+      const total = document.getElementById('monthly-traffic-total');
+      const detail = document.getElementById('monthly-traffic-detail');
+      if (!traffic) {
+        total.textContent = '—';
+        detail.textContent = 'Ожидаем данные от 3X-UI';
+        return;
+      }
+
+      const formatBytes = bytes => {
+        if (bytes < 1e6) return `${bytes ? '< 1' : '0'} МБ`;
+        const [scale, unit] = bytes >= 1e9 ? [1e9, 'ГБ'] : [1e6, 'МБ'];
+        return `${(bytes / scale).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ${unit}`;
+      };
+      total.textContent = formatBytes(traffic.up + traffic.down);
+      const parts = [`↑ ${formatBytes(traffic.up)}`, `↓ ${formatBytes(traffic.down)}`];
+      if (traffic.partial) parts.push(`Учёт с ${traffic.since} по времени сервера`);
+      if (traffic.approximate) parts.push('Данные неполные из-за сброса или пропуска замеров');
+      if (traffic.stale) parts.push('Данные давно не обновлялись');
+      detail.textContent = parts.join(' · ');
+    }
+
     // Smart Polling: updates only when document is visible
     function fetchStats() {
       fetch('api/stats')
@@ -2328,6 +2370,7 @@ __THEME_INIT__
 
           document.getElementById('metric-disk-val').innerText = `${data.disk.percent}%`;
           document.getElementById('metric-disk-bar').style.width = `${data.disk.percent}%`;
+          renderMonthlyTraffic(data.monthly_traffic);
         }).catch(() => {});
     }
 
@@ -3048,7 +3091,8 @@ class ServerManagerHandler(BaseHTTPRequestHandler):
             self.send_json({
                 "cpu": get_cpu_usage(),
                 "ram": get_ram_usage(),
-                "disk": get_disk_usage()
+                "disk": get_disk_usage(),
+                "monthly_traffic": MONTHLY_TRAFFIC.snapshot(),
             })
             return
 
@@ -3291,6 +3335,7 @@ def run_server():
         with ThreadingHTTPServer(("0.0.0.0", port), ServerManagerHandler) as httpd:
             httpd.socket = ctx.wrap_socket(httpd.socket, server_side=True)
             threading.Thread(target=firewall_monitor_thread, daemon=True).start()
+            threading.Thread(target=MONTHLY_TRAFFIC.run, daemon=True).start()
             print(f"[✓] Server Manager HTTPS active on port {port}", flush=True)
             httpd.serve_forever()
     except KeyboardInterrupt:

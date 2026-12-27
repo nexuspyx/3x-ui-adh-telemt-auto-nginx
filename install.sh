@@ -711,6 +711,7 @@ nginx/telemt-panel.conf.template
 nginx/vhost.conf.template
 nginx/vless-profiles.sh
 server-manager/server_manager.py
+server-manager/server_manager_traffic.py
 server-manager/telemt_control.py
 server-manager/server-mgr
 server-manager/server-manager.service
@@ -1535,6 +1536,7 @@ mkdir -p /etc/server-manager
 
 # Копирование скриптов модуля
 install -m 0644 "$WORKDIR/assets/server-manager/telemt_control.py" /usr/local/bin/telemt_control.py
+install -m 0644 "$WORKDIR/assets/server-manager/server_manager_traffic.py" /usr/local/bin/server_manager_traffic.py
 install -m 0644 "$WORKDIR/assets/server-manager/server_manager.py" /usr/local/bin/server-manager.py
 install -m 0644 "$WORKDIR/assets/server-manager/server-mgr" /usr/local/bin/server-mgr
 install -m 0644 "$WORKDIR/assets/server-manager/server-manager.service" /etc/systemd/system/server-manager.service
