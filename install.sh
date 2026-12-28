@@ -712,16 +712,6 @@ nginx/vhost.conf.template
 nginx/vless-profiles.sh
 server-manager/server_manager.py
 server-manager/server_manager_traffic.py
-server-manager/interests-catalog.json
-server-manager/interests_ids.py
-server-manager/sm-interests-ids.service
-server-manager/sm-interests-ids.timer
-server-manager/interests.html
-server-manager/interests_api.py
-server-manager/interests-install.sh
-server-manager/sm-interests.service
-server-manager/sm-interests-expire.service
-server-manager/sm-interests-expire.timer
 server-manager/telemt_control.py
 server-manager/server-mgr
 server-manager/server-manager.service
@@ -1545,7 +1535,6 @@ msg_inf "Шаг [8/9]: Установка и настройка модуля «�
 mkdir -p /etc/server-manager
 
 # Копирование скриптов модуля
-bash "$WORKDIR/assets/server-manager/interests-install.sh" || echo "Модуль интересов недоступен."
 install -m 0644 "$WORKDIR/assets/server-manager/telemt_control.py" /usr/local/bin/telemt_control.py
 install -m 0644 "$WORKDIR/assets/server-manager/server_manager_traffic.py" /usr/local/bin/server_manager_traffic.py
 install -m 0644 "$WORKDIR/assets/server-manager/server_manager.py" /usr/local/bin/server-manager.py
